@@ -1,0 +1,49 @@
+const express        = require('express');
+const session        = require('express-session');
+const path           = require('path');
+
+const authRoutes     = require('./routes/authRoutes');
+const authMiddleware = require('./middleware/authMiddleware');
+
+const app  = express();
+const PORT = 3000;
+
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+
+app.use(express.urlencoded({ extended: false }));
+
+app.use(session({
+  secret: 'helpdesk-tajny-klucz',
+  resave: false,
+  saveUninitialized: false,
+  cookie: { maxAge: 1000 * 60 * 60 }, // sesja ważna 1h
+}));
+
+// udostępniamy zalogowanego usera we wszystkich widokach
+app.use((req, res, next) => {
+  res.locals.currentUser = req.session.user || null;
+  next();
+});
+
+app.use('/auth', authRoutes);
+
+app.get('/', (req, res) => {
+  res.redirect(req.session.user ? '/dashboard' : '/auth/login');
+});
+
+app.get('/dashboard', authMiddleware.isLoggedIn, (req, res) => {
+  res.render('dashboard', { user: req.session.user });
+});
+
+app.get('/it-panel', authMiddleware.hasRole('it'), (req, res) => {
+  res.send('Panel IT');
+});
+
+app.get('/admin', authMiddleware.hasRole('admin'), (req, res) => {
+  res.send('Panel admina');
+});
+
+app.listen(PORT, () => {
+  console.log(`aplikacja działa na http://localhost:${PORT}`);
+});
