@@ -11,7 +11,8 @@ const ticketController = {
             const filters = {
                 search: req.query.search || '',
                 status: req.query.status || '',
-                priority: req.query.priority || ''
+                priority: req.query.priority || '',
+                assignment: req.query.assignment || ''
             };
 
             let tickets;

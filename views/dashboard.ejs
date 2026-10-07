@@ -3,20 +3,46 @@
 <head>
   <meta charset="UTF-8" />
   <title>Panel – HelpDesk</title>
-  <style>
-    body { font-family: sans-serif; padding: 2rem; background: #f0f2f5; }
-    .card { background: #fff; padding: 2rem; border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,.15); max-width: 500px; }
-    a { color: #4f46e5; }
-  </style>
 </head>
+
 <body>
-  <div class="card">
-    <h1>Witaj, <%= user.name %></h1>
-    <p>Email: <strong><%= user.email %></strong></p>
-    <p>Rola: <strong><%= user.role %></strong></p>
-    <hr />
-    <a href="/auth/logout">Wyloguj się</a>
-  </div>
+
+  <h1>Witaj, <%= user.name %></h1>
+
+  <p>Email: <strong><%= user.email %></strong></p>
+  <p>Rola: <strong><%= user.role %></strong></p>
+
+ <% if (typeof stats !== 'undefined' && stats) { %>
+
+    <hr>
+
+    <h2>Statystyki zgłoszeń</h2>
+
+    <p>Wszystkie zgłoszenia: <strong><%= stats.total %></strong></p>
+
+    <p>Nowe: <strong><%= stats.new_count %></strong></p>
+
+    <p>Oczekujące: <strong><%= stats.pending_count %></strong></p>
+
+    <p>W trakcie: <strong><%= stats.in_progress_count %></strong></p>
+
+    <p>Zamknięte: <strong><%= stats.closed_count %></strong></p>
+
+    <p>Nieprzypisane: <strong><%= stats.unassigned_count %></strong></p>
+
+    <% if (user.role === 'it') { %>
+  <p>Moje aktywne zgłoszenia: <strong><%= stats.my_active_count %></strong></p>
+<% } %>
+
+  <% } %>
+
+  <hr>
+
+  <a href="/tickets">Zgłoszenia</a>
+
+  <br><br>
+
+  <a href="/auth/logout">Wyloguj się</a>
+
 </body>
 </html>

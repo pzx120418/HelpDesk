@@ -28,6 +28,13 @@
     <p><strong>Status:</strong>
         <%= ticket.status %>
     </p>
+    <p><strong>Utworzone:</strong>
+        <%= ticket.created_at %>
+    </p>
+
+    <p><strong>Ostatnia zmiana:</strong>
+        <%= ticket.updated_at %>
+    </p>
 
     <% if (currentUser && (currentUser.role==='it' || currentUser.role==='admin' )) { %>
 
@@ -92,21 +99,22 @@
 
                                                             <% } %>
 
-                                                                <% if (ticket.status !== 'Zamknięte') { %>
+                                                                <% if (ticket.status !=='Zamknięte' ) { %>
 
-  <h2>Dodaj komentarz</h2>
+                                                                    <h2>Dodaj komentarz</h2>
 
-  <form method="POST" action="/tickets/<%= ticket.id %>/comments">
-    <textarea name="content" required></textarea>
-    <br>
-    <button type="submit">Dodaj komentarz</button>
-  </form>
+                                                                    <form method="POST"
+                                                                        action="/tickets/<%= ticket.id %>/comments">
+                                                                        <textarea name="content" required></textarea>
+                                                                        <br>
+                                                                        <button type="submit">Dodaj komentarz</button>
+                                                                    </form>
 
-<% } %>
+                                                                    <% } %>
 
-                                                                <br>
+                                                                        <br>
 
-                                                                <a href="/tickets">Wróć do zgłoszeń</a>
+                                                                        <a href="/tickets">Wróć do zgłoszeń</a>
 
 </body>
 
