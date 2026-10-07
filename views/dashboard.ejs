@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Panel – HelpDesk</title>
+  <style>
+    body { font-family: sans-serif; padding: 2rem; background: #f0f2f5; }
+    .card { background: #fff; padding: 2rem; border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.15); max-width: 500px; }
+    a { color: #4f46e5; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Witaj, <%= user.name %></h1>
+    <p>Email: <strong><%= user.email %></strong></p>
+    <p>Rola: <strong><%= user.role %></strong></p>
+    <hr />
+    <a href="/auth/logout">Wyloguj się</a>
+  </div>
+</body>
+</html>
