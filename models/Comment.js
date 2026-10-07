@@ -22,7 +22,7 @@ const Comment = {
     });
   },
 
-  getByTicket(ticketId) {
+    getByTicket(ticketId) {
     return new Promise((resolve, reject) => {
       const sql = `
         SELECT
@@ -40,7 +40,38 @@ const Comment = {
         resolve(rows);
       });
     });
-  }
+  },
+
+  update(id, userId, content) {
+    return new Promise((resolve, reject) => {
+      const sql = `
+        UPDATE comments
+        SET content = ?
+        WHERE id = ?
+          AND user_id = ?
+      `;
+
+      db.run(sql, [content, id, userId], function (err) {
+        if (err) return reject(err);
+        resolve({ changes: this.changes });
+      });
+    });
+  },
+      delete(id, userId) {
+    return new Promise((resolve, reject) => {
+      const sql = `
+        DELETE FROM comments
+        WHERE id = ?
+          AND user_id = ?
+      `;
+
+      db.run(sql, [id, userId], function (err) {
+        if (err) return reject(err);
+        resolve({ changes: this.changes });
+      });
+    });
+  },
+
 
 };
 

@@ -242,6 +242,50 @@ const Ticket = {
             });
         });
     },
+    updateByUser(id, title, description) {
+        return new Promise((resolve, reject) => {
+            const sql = `
+        UPDATE tickets
+        SET title = ?, description = ?, updated_at = datetime('now')
+        WHERE id = ?
+          AND status = 'Nowe'
+      `;
+
+            db.run(sql, [title, description, id], function (err) {
+                if (err) return reject(err);
+                resolve({ changes: this.changes });
+            });
+        });
+    },
+
+    deleteByUser(id) {
+        return new Promise((resolve, reject) => {
+            const sql = `
+        DELETE FROM tickets
+        WHERE id = ?
+          AND status = 'Nowe'
+      `;
+
+            db.run(sql, [id], function (err) {
+                if (err) return reject(err);
+                resolve({ changes: this.changes });
+            });
+        });
+    },
+
+    deleteByIT(id) {
+        return new Promise((resolve, reject) => {
+            const sql = `
+        DELETE FROM tickets
+        WHERE id = ?
+      `;
+
+            db.run(sql, [id], function (err) {
+                if (err) return reject(err);
+                resolve({ changes: this.changes });
+            });
+        });
+    },
 
     getStats(userId) {
         return new Promise((resolve, reject) => {

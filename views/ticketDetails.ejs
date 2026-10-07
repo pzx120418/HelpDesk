@@ -70,51 +70,96 @@
                                     <p><strong>Przypisane do:</strong>
                                         <%= ticket.assigned_name || '-' %>
                                     </p>
-                                    <% if (currentUser && currentUser.role==='it' && !ticket.assigned_to) { %>
-                                        <form method="POST" action="/tickets/<%= ticket.id %>/assign">
-                                            <button type="submit">Przypisz do mnie</button>
+                                    <% if (currentUser && currentUser.role==='it' ) { %>
+
+                                        <form method="POST" action="/tickets/<%= ticket.id %>/delete-it"
+                                            onsubmit="return confirm('Czy na pewno chcesz całkowicie usunąć to zgłoszenie?');">
+                                            <button type="submit">Usuń zgłoszenie</button>
                                         </form>
+
                                         <% } %>
-                                            <h2>Komentarze</h2>
+                                            <% if ( currentUser && currentUser.role==='user' &&
+                                                ticket.created_by===currentUser.id && ticket.status==='Nowe' ) { %>
 
-                                            <% if (comments.length===0) { %>
-                                                <p>Brak komentarzy.</p>
-                                                <% } else { %>
+                                                <a href="/tickets/<%= ticket.id %>/edit">Edytuj zgłoszenie</a>
+                                                <form method="POST" action="/tickets/<%= ticket.id %>/delete"
+                                                    onsubmit="return confirm('Czy na pewno chcesz usunąć to zgłoszenie?');">
+                                                    <button type="submit">Usuń zgłoszenie</button>
+                                                </form>
+                                                <% } %>
+                                                    <% if (currentUser && currentUser.role==='it' &&
+                                                        !ticket.assigned_to) { %>
+                                                        <form method="POST" action="/tickets/<%= ticket.id %>/assign">
+                                                            <button type="submit">Przypisz do mnie</button>
+                                                        </form>
+                                                        <% } %>
+                                                            <h2>Komentarze</h2>
 
-                                                    <% comments.forEach(comment=> { %>
-                                                        <div>
-                                                            <strong>
-                                                                <%= comment.user_name %>
-                                                            </strong>
-                                                            <p>
-                                                                <%= comment.content %>
-                                                            </p>
-                                                            <small>
-                                                                <%= comment.created_at %>
-                                                            </small>
-                                                        </div>
+                                                            <% if (comments.length===0) { %>
+                                                                <p>Brak komentarzy.</p>
+                                                                <% } else { %>
 
-                                                        <hr>
-                                                        <% }) %>
+                                                                    <% comments.forEach(comment=> { %>
+                                                                        <div>
+                                                                            <strong>
+                                                                                <%= comment.user_name %>
+                                                                            </strong>
 
-                                                            <% } %>
+                                                                            <p>
+                                                                                <%= comment.content %>
+                                                                            </p>
 
-                                                                <% if (ticket.status !=='Zamknięte' ) { %>
+                                                                            <small>
+                                                                                <%= comment.created_at %>
+                                                                            </small>
 
-                                                                    <h2>Dodaj komentarz</h2>
+                                                                            <% if (currentUser &&
+                                                                                currentUser.id===comment.user_id) { %>
 
-                                                                    <form method="POST"
-                                                                        action="/tickets/<%= ticket.id %>/comments">
-                                                                        <textarea name="content" required></textarea>
-                                                                        <br>
-                                                                        <button type="submit">Dodaj komentarz</button>
-                                                                    </form>
+                                                                                <form method="POST"
+                                                                                    action="/tickets/<%= ticket.id %>/comments/<%= comment.id %>/edit">
+                                                                                    <textarea name="content"
+                                                                                        required><%= comment.content %></textarea>
+                                                                                    <br>
+                                                                                    <button type="submit">Zapisz
+                                                                                        komentarz</button>
+                                                                                </form>
 
-                                                                    <% } %>
+                                                                                <form method="POST"
+                                                                                    action="/tickets/<%= ticket.id %>/comments/<%= comment.id %>/delete"
+                                                                                    onsubmit="return confirm('Czy na pewno chcesz usunąć ten komentarz?');">
+                                                                                    <button type="submit">Usuń
+                                                                                        komentarz</button>
+                                                                                </form>
 
-                                                                        <br>
+                                                                                <% } %>
+                                                                        </div>
 
-                                                                        <a href="/tickets">Wróć do zgłoszeń</a>
+                                                                        <hr>
+                                                                        <% }) %>
+
+                                                                            <% } %>
+
+                                                                                <% if (ticket.status !=='Zamknięte' ) {
+                                                                                    %>
+
+                                                                                    <h2>Dodaj komentarz</h2>
+
+                                                                                    <form method="POST"
+                                                                                        action="/tickets/<%= ticket.id %>/comments">
+                                                                                        <textarea name="content"
+                                                                                            required></textarea>
+                                                                                        <br>
+                                                                                        <button type="submit">Dodaj
+                                                                                            komentarz</button>
+                                                                                    </form>
+
+                                                                                    <% } %>
+
+                                                                                        <br>
+
+                                                                                        <a href="/tickets">Wróć do
+                                                                                            zgłoszeń</a>
 
 </body>
 

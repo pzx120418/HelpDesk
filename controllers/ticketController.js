@@ -72,7 +72,150 @@ const ticketController = {
             res.status(500).send('Błąd serwera');
         }
     },
+    // Formularz edycji zgłoszenia
+    async showEditForm(req, res) {
+        try {
+            const ticket = await Ticket.findById(req.params.id);
 
+            if (!ticket) {
+                return res.status(404).send('Nie znaleziono zgłoszenia');
+            }
+
+            if (req.session.user.role !== 'user') {
+                return res.status(403).send('Brak dostępu');
+            }
+
+            if (ticket.created_by !== req.session.user.id) {
+                return res.status(403).send('Możesz edytować tylko swoje zgłoszenia');
+            }
+
+            if (ticket.status !== 'Nowe') {
+                return res.status(400).send('Można edytować tylko nowe zgłoszenia');
+            }
+
+            res.render('editTicket', { ticket });
+
+        } catch (err) {
+            console.error('Błąd formularza edycji:', err);
+            res.status(500).send('Błąd serwera');
+        }
+    },
+    // Zapisanie edycji zgłoszenia
+    async updateByUser(req, res) {
+        try {
+            const ticketId = req.params.id;
+            const userId = req.session.user.id;
+            const { title, description } = req.body;
+
+            const ticket = await Ticket.findById(ticketId);
+
+            if (!ticket) {
+                return res.status(404).send('Nie znaleziono zgłoszenia');
+            }
+
+            if (req.session.user.role !== 'user') {
+                return res.status(403).send('Brak dostępu');
+            }
+
+            if (ticket.created_by !== userId) {
+                return res.status(403).send('Możesz edytować tylko swoje zgłoszenia');
+            }
+
+            if (ticket.status !== 'Nowe') {
+                return res.status(400).send('Można edytować tylko nowe zgłoszenia');
+            }
+
+            if (
+                !title ||
+                !title.trim() ||
+                !description ||
+                !description.trim()
+            ) {
+                return res.status(400).send('Tytuł i opis są wymagane');
+            }
+
+            const result = await Ticket.updateByUser(
+                ticketId,
+                title.trim(),
+                description.trim()
+            );
+
+            if (result.changes === 0) {
+                return res.status(400).send('Nie udało się zmienić zgłoszenia');
+            }
+
+            res.redirect(`/tickets/${ticketId}`);
+
+        } catch (err) {
+            console.error('Błąd edycji zgłoszenia:', err);
+            res.status(500).send('Błąd serwera');
+        }
+    },
+    // Usuwanie własnego zgłoszenia
+    async deleteByUser(req, res) {
+        try {
+            const ticketId = req.params.id;
+            const userId = req.session.user.id;
+
+            const ticket = await Ticket.findById(ticketId);
+
+            if (!ticket) {
+                return res.status(404).send('Nie znaleziono zgłoszenia');
+            }
+
+            if (req.session.user.role !== 'user') {
+                return res.status(403).send('Brak dostępu');
+            }
+
+            if (ticket.created_by !== userId) {
+                return res.status(403).send('Możesz usuwać tylko swoje zgłoszenia');
+            }
+
+            if (ticket.status !== 'Nowe') {
+                return res.status(400).send('Można usuwać tylko nowe zgłoszenia');
+            }
+
+            const result = await Ticket.deleteByUser(ticketId);
+
+            if (result.changes === 0) {
+                return res.status(400).send('Nie udało się usunąć zgłoszenia');
+            }
+
+            res.redirect('/tickets');
+
+        } catch (err) {
+            console.error('Błąd usuwania zgłoszenia:', err);
+            res.status(500).send('Błąd serwera');
+        }
+    },
+    // Usuwanie zgłoszenia przez IT
+    async deleteByIT(req, res) {
+        try {
+            const ticketId = req.params.id;
+
+            if (req.session.user.role !== 'it') {
+                return res.status(403).send('Brak dostępu');
+            }
+
+            const ticket = await Ticket.findById(ticketId);
+
+            if (!ticket) {
+                return res.status(404).send('Nie znaleziono zgłoszenia');
+            }
+
+            const result = await Ticket.deleteByIT(ticketId);
+
+            if (result.changes === 0) {
+                return res.status(400).send('Nie udało się usunąć zgłoszenia');
+            }
+
+            res.redirect('/tickets');
+
+        } catch (err) {
+            console.error('Błąd usuwania zgłoszenia przez IT:', err);
+            res.status(500).send('Błąd serwera');
+        }
+    },
     // Szczegóły zgłoszenia
     async details(req, res) {
         try {
@@ -147,7 +290,56 @@ const ticketController = {
             res.status(500).send('Błąd serwera');
         }
     },
+    // Edycja własnego komentarza
+    async updateComment(req, res) {
+        try {
+            const commentId = req.params.commentId;
+            const userId = req.session.user.id;
+            const { content } = req.body;
 
+            if (!content || !content.trim()) {
+                return res.status(400).send('Komentarz nie może być pusty');
+            }
+
+            const result = await Comment.update(
+                commentId,
+                userId,
+                content.trim()
+            );
+
+            if (result.changes === 0) {
+                return res.status(403).send('Możesz edytować tylko swoje komentarze');
+            }
+
+            res.redirect(`/tickets/${req.params.id}`);
+
+        } catch (err) {
+            console.error('Błąd edycji komentarza:', err);
+            res.status(500).send('Błąd serwera');
+        }
+    },
+    // Usuwanie własnego komentarza
+    async deleteComment(req, res) {
+        try {
+            const commentId = req.params.commentId;
+            const userId = req.session.user.id;
+
+            const result = await Comment.delete(
+                commentId,
+                userId
+            );
+
+            if (result.changes === 0) {
+                return res.status(403).send('Możesz usuwać tylko swoje komentarze');
+            }
+
+            res.redirect(`/tickets/${req.params.id}`);
+
+        } catch (err) {
+            console.error('Błąd usuwania komentarza:', err);
+            res.status(500).send('Błąd serwera');
+        }
+    },
     // Zmiana statusu
     async updateStatus(req, res) {
         try {

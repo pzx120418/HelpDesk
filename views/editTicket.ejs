@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Edytuj zgłoszenie</title>
+</head>
+
+<body>
+
+  <h1>Edytuj zgłoszenie</h1>
+
+  <form method="POST" action="/tickets/<%= ticket.id %>/edit">
+
+    <label for="title">Tytuł:</label>
+    <br>
+    <input
+      type="text"
+      id="title"
+      name="title"
+      value="<%= ticket.title %>"
+      required
+    >
+
+    <br><br>
+
+    <label for="description">Opis:</label>
+    <br>
+    <textarea
+      id="description"
+      name="description"
+      rows="8"
+      required
+    ><%= ticket.description %></textarea>
+
+    <br><br>
+
+    <button type="submit">Zapisz zmiany</button>
+
+  </form>
+
+  <br>
+
+  <a href="/tickets/<%= ticket.id %>">Anuluj</a>
+
+</body>
+</html>
