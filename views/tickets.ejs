@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zgłoszenia - HelpDesk</title>
+</head>
+<body>
+
+  <h1>Zgłoszenia</h1>
+
+  <a href="/tickets/new">Nowe zgłoszenie</a>
+
+  <% if (tickets.length === 0) { %>
+    <p>Brak zgłoszeń.</p>
+  <% } else { %>
+
+    <table border="1">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Tytuł</th>
+          <th>Kategoria</th>
+          <th>Priorytet</th>
+          <th>Status</th>
+          <th>Utworzone przez</th>
+          <th>Przypisane do</th>
+          <th>Szczegóły</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <% tickets.forEach(ticket => { %>
+          <tr>
+            <td><%= ticket.id %></td>
+            <td><%= ticket.title %></td>
+            <td><%= ticket.category %></td>
+            <td><%= ticket.priority %></td>
+            <td><%= ticket.status %></td>
+            <td><%= ticket.creator_name || '-' %></td>
+            <td><%= ticket.assigned_name || '-' %></td>
+            <td>
+              <a href="/tickets/<%= ticket.id %>">Zobacz</a>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+
+  <% } %>
+
+</body>
+</html>

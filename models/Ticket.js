@@ -1,0 +1,150 @@
+const db = require('../database/db');
+
+const Ticket = {
+
+  create(title, description, category, priority, createdBy) {
+    return new Promise((resolve, reject) => {
+      const sql = `
+        INSERT INTO tickets
+        (title, description, category, priority, created_by)
+        VALUES (?, ?, ?, ?, ?)
+      `;
+
+      db.run(
+        sql,
+        [title, description, category, priority, createdBy],
+        function (err) {
+          if (err) return reject(err);
+
+          resolve({
+            id: this.lastID,
+            title,
+            description,
+            category,
+            priority,
+            status: 'Nowe',
+            created_by: createdBy
+          });
+        }
+      );
+    });
+  },
+
+  findById(id) {
+    return new Promise((resolve, reject) => {
+      const sql = `
+        SELECT
+          tickets.*,
+          creator.name AS creator_name,
+          creator.email AS creator_email,
+          assigned.name AS assigned_name
+        FROM tickets
+        JOIN users AS creator
+          ON tickets.created_by = creator.id
+        LEFT JOIN users AS assigned
+          ON tickets.assigned_to = assigned.id
+        WHERE tickets.id = ?
+      `;
+
+      db.get(sql, [id], (err, row) => {
+        if (err) return reject(err);
+        resolve(row);
+      });
+    });
+  },
+
+  getAll() {
+    return new Promise((resolve, reject) => {
+      const sql = `
+        SELECT
+          tickets.*,
+          creator.name AS creator_name,
+          assigned.name AS assigned_name
+        FROM tickets
+        JOIN users AS creator
+          ON tickets.created_by = creator.id
+        LEFT JOIN users AS assigned
+          ON tickets.assigned_to = assigned.id
+        ORDER BY tickets.created_at DESC
+      `;
+
+      db.all(sql, [], (err, rows) => {
+        if (err) return reject(err);
+        resolve(rows);
+      });
+    });
+  },
+
+  getByUser(userId) {
+    return new Promise((resolve, reject) => {
+      const sql = `
+        SELECT
+          tickets.*,
+          assigned.name AS assigned_name
+        FROM tickets
+        LEFT JOIN users AS assigned
+          ON tickets.assigned_to = assigned.id
+        WHERE tickets.created_by = ?
+        ORDER BY tickets.created_at DESC
+      `;
+
+      db.all(sql, [userId], (err, rows) => {
+        if (err) return reject(err);
+        resolve(rows);
+      });
+    });
+  },
+
+  getAssignedTo(userId) {
+  return new Promise((resolve, reject) => {
+    const sql = `
+      SELECT
+        tickets.*,
+        creator.name AS creator_name
+      FROM tickets
+      JOIN users AS creator
+        ON tickets.created_by = creator.id
+      WHERE tickets.assigned_to IS NULL
+         OR tickets.assigned_to = ?
+      ORDER BY tickets.created_at DESC
+    `;
+
+    db.all(sql, [userId], (err, rows) => {
+      if (err) return reject(err);
+      resolve(rows);
+    });
+  });
+},
+
+  updateStatus(id, status) {
+    return new Promise((resolve, reject) => {
+      const sql = `
+        UPDATE tickets
+        SET status = ?, updated_at = datetime('now')
+        WHERE id = ?
+      `;
+
+      db.run(sql, [status, id], function (err) {
+        if (err) return reject(err);
+        resolve({ changes: this.changes });
+      });
+    });
+  },
+
+  assign(id, assignedTo) {
+    return new Promise((resolve, reject) => {
+      const sql = `
+        UPDATE tickets
+        SET assigned_to = ?, updated_at = datetime('now')
+        WHERE id = ?
+      `;
+
+      db.run(sql, [assignedTo, id], function (err) {
+        if (err) return reject(err);
+        resolve({ changes: this.changes });
+      });
+    });
+  }
+};
+
+module.exports = Ticket;

@@ -1,0 +1,149 @@
+const Ticket = require('../models/Ticket');
+const Comment = require('../models/Comment');
+
+const ticketController = {
+
+    // Lista zgłoszeń
+    async list(req, res) {
+        try {
+            const user = req.session.user;
+            let tickets;
+
+            if (user.role === 'user') {
+                tickets = await Ticket.getByUser(user.id);
+            } else if (user.role === 'it') {
+                tickets = await Ticket.getAssignedTo(user.id);
+            } else {
+                tickets = await Ticket.getAll();
+            }
+
+            res.render('tickets', { tickets });
+
+        } catch (err) {
+            console.error('Błąd pobierania zgłoszeń:', err);
+            res.status(500).send('Błąd serwera');
+        }
+    },
+
+    // Formularz nowego zgłoszenia
+    showCreateForm(req, res) {
+        res.render('newTicket');
+    },
+
+    // Tworzenie zgłoszenia
+    async create(req, res) {
+        try {
+            const { title, description, category, priority } = req.body;
+            const createdBy = req.session.user.id;
+
+            await Ticket.create(
+                title,
+                description,
+                category,
+                priority,
+                createdBy
+            );
+
+            res.redirect('/tickets');
+
+        } catch (err) {
+            console.error('Błąd tworzenia zgłoszenia:', err);
+            res.status(500).send('Błąd serwera');
+        }
+    },
+
+    // Szczegóły zgłoszenia
+    async details(req, res) {
+        try {
+            const ticket = await Ticket.findById(req.params.id);
+
+            if (!ticket) {
+                return res.status(404).send('Nie znaleziono zgłoszenia');
+            }
+
+            if (
+                req.session.user.role === 'user' &&
+                ticket.created_by !== req.session.user.id
+            ) {
+                return res.status(403).send('Brak dostępu do tego zgłoszenia');
+            }
+
+            const comments = await Comment.getByTicket(ticket.id);
+
+            res.render('ticketDetails', {
+                ticket,
+                comments
+            });
+
+        } catch (err) {
+            console.error('Błąd pobierania zgłoszenia:', err);
+            res.status(500).send('Błąd serwera');
+        }
+    },
+
+    // Dodawanie komentarza
+    async addComment(req, res) {
+        try {
+            const ticketId = req.params.id;
+            const userId = req.session.user.id;
+            const { content } = req.body;
+
+            await Comment.create(ticketId, userId, content);
+
+            res.redirect(`/tickets/${ticketId}`);
+
+        } catch (err) {
+            console.error('Błąd dodawania komentarza:', err);
+            res.status(500).send('Błąd serwera');
+        }
+    },
+
+    // Zmiana statusu
+    async updateStatus(req, res) {
+        try {
+            const ticketId = req.params.id;
+            const { status } = req.body;
+            const ticket = await Ticket.findById(ticketId);
+
+            if (!ticket) {
+                return res.status(404).send('Nie znaleziono zgłoszenia');
+            }
+
+            if (
+                req.session.user.role === 'it' &&
+                ticket.assigned_to !== req.session.user.id
+            ) {
+                return res.status(403).send('To zgłoszenie nie jest przypisane do Ciebie');
+            }
+
+            await Ticket.updateStatus(ticketId, status);
+
+            res.redirect(`/tickets/${ticketId}`);
+
+        } catch (err) {
+            console.error('Błąd zmiany statusu:', err);
+            res.status(500).send('Błąd serwera');
+        }
+    },
+
+    // Przypisanie zgłoszenia do IT
+    async assign(req, res) {
+        try {
+            const ticketId = req.params.id;
+            const assignedTo = req.session.user.id;
+
+            await Ticket.assign(ticketId, assignedTo);
+
+            await Ticket.updateStatus(ticketId, 'Oczekujące');
+
+            res.redirect(`/tickets/${ticketId}`);
+
+        } catch (err) {
+            console.error('Błąd przypisywania zgłoszenia:', err);
+            res.status(500).send('Błąd serwera');
+        }
+    }
+
+};
+
+module.exports = ticketController;

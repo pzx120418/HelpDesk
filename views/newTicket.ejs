@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Nowe zgłoszenie</title>
+</head>
+<body>
+
+  <h1>Nowe zgłoszenie</h1>
+
+  <form method="POST" action="/tickets">
+
+    <label for="title">Tytuł:</label>
+    <input type="text" id="title" name="title" required>
+
+    <br><br>
+
+    <label for="description">Opis:</label>
+    <textarea id="description" name="description" required></textarea>
+
+    <br><br>
+
+    <label for="category">Kategoria:</label>
+    <select id="category" name="category" required>
+      <option value="Sprzęt">Sprzęt</option>
+      <option value="Oprogramowanie">Oprogramowanie</option>
+      <option value="Dostęp">Dostęp</option>
+      <option value="Inne">Inne</option>
+    </select>
+
+    <br><br>
+
+    <label for="priority">Priorytet:</label>
+    <select id="priority" name="priority">
+      <option value="Niski">Niski</option>
+      <option value="Średni" selected>Średni</option>
+      <option value="Wysoki">Wysoki</option>
+    </select>
+
+    <br><br>
+
+    <button type="submit">Utwórz zgłoszenie</button>
+
+  </form>
+
+  <br>
+
+  <a href="/tickets">Wróć do zgłoszeń</a>
+
+</body>
+</html>

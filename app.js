@@ -3,6 +3,7 @@ const session        = require('express-session');
 const path           = require('path');
 
 const authRoutes     = require('./routes/authRoutes');
+const ticketRoutes   = require('./routes/ticketRoutes');
 const authMiddleware = require('./middleware/authMiddleware');
 
 const app  = express();
@@ -27,7 +28,7 @@ app.use((req, res, next) => {
 });
 
 app.use('/auth', authRoutes);
-
+app.use('/tickets', ticketRoutes);
 app.get('/', (req, res) => {
   res.redirect(req.session.user ? '/dashboard' : '/auth/login');
 });
