@@ -53,63 +53,149 @@ const Ticket = {
     });
   },
 
-  getAll() {
-    return new Promise((resolve, reject) => {
-      const sql = `
-        SELECT
-          tickets.*,
-          creator.name AS creator_name,
-          assigned.name AS assigned_name
-        FROM tickets
-        JOIN users AS creator
-          ON tickets.created_by = creator.id
-        LEFT JOIN users AS assigned
-          ON tickets.assigned_to = assigned.id
-        ORDER BY tickets.created_at DESC
-      `;
-
-      db.all(sql, [], (err, rows) => {
-        if (err) return reject(err);
-        resolve(rows);
-      });
-    });
-  },
-
-  getByUser(userId) {
-    return new Promise((resolve, reject) => {
-      const sql = `
-        SELECT
-          tickets.*,
-          assigned.name AS assigned_name
-        FROM tickets
-        LEFT JOIN users AS assigned
-          ON tickets.assigned_to = assigned.id
-        WHERE tickets.created_by = ?
-        ORDER BY tickets.created_at DESC
-      `;
-
-      db.all(sql, [userId], (err, rows) => {
-        if (err) return reject(err);
-        resolve(rows);
-      });
-    });
-  },
-
-  getAssignedTo(userId) {
+  getAll(filters = {}) {
   return new Promise((resolve, reject) => {
-    const sql = `
+    let sql = `
+      SELECT
+        tickets.*,
+        creator.name AS creator_name,
+        assigned.name AS assigned_name
+      FROM tickets
+      JOIN users AS creator
+        ON tickets.created_by = creator.id
+      LEFT JOIN users AS assigned
+        ON tickets.assigned_to = assigned.id
+    `;
+
+    const conditions = [];
+    const params = [];
+
+    if (filters.search) {
+      conditions.push(`
+        (tickets.title LIKE ?
+        OR tickets.description LIKE ?)
+      `);
+
+      params.push(
+        `%${filters.search}%`,
+        `%${filters.search}%`
+      );
+    }
+
+    if (filters.status) {
+      conditions.push('tickets.status = ?');
+      params.push(filters.status);
+    }
+
+    if (filters.priority) {
+      conditions.push('tickets.priority = ?');
+      params.push(filters.priority);
+    }
+
+    if (conditions.length > 0) {
+      sql += ` WHERE ${conditions.join(' AND ')}`;
+    }
+
+    sql += ` ORDER BY tickets.created_at DESC`;
+
+    db.all(sql, params, (err, rows) => {
+      if (err) return reject(err);
+      resolve(rows);
+    });
+  });
+},
+
+  getByUser(userId, filters = {}) {
+  return new Promise((resolve, reject) => {
+    let sql = `
+      SELECT
+        tickets.*,
+        assigned.name AS assigned_name
+      FROM tickets
+      LEFT JOIN users AS assigned
+        ON tickets.assigned_to = assigned.id
+      WHERE tickets.created_by = ?
+    `;
+
+    const params = [userId];
+
+    if (filters.search) {
+      sql += `
+        AND (
+          tickets.title LIKE ?
+          OR tickets.description LIKE ?
+        )
+      `;
+
+      params.push(
+        `%${filters.search}%`,
+        `%${filters.search}%`
+      );
+    }
+
+    if (filters.status) {
+      sql += ` AND tickets.status = ?`;
+      params.push(filters.status);
+    }
+
+    if (filters.priority) {
+      sql += ` AND tickets.priority = ?`;
+      params.push(filters.priority);
+    }
+
+    sql += ` ORDER BY tickets.created_at DESC`;
+
+    db.all(sql, params, (err, rows) => {
+      if (err) return reject(err);
+      resolve(rows);
+    });
+  });
+},
+
+  getAssignedTo(userId, filters = {}) {
+  return new Promise((resolve, reject) => {
+    let sql = `
       SELECT
         tickets.*,
         creator.name AS creator_name
       FROM tickets
       JOIN users AS creator
         ON tickets.created_by = creator.id
-      WHERE tickets.assigned_to IS NULL
-         OR tickets.assigned_to = ?
-      ORDER BY tickets.created_at DESC
+      WHERE (
+        tickets.assigned_to IS NULL
+        OR tickets.assigned_to = ?
+      )
     `;
 
-    db.all(sql, [userId], (err, rows) => {
+    const params = [userId];
+
+    if (filters.search) {
+      sql += `
+        AND (
+          tickets.title LIKE ?
+          OR tickets.description LIKE ?
+        )
+      `;
+
+      params.push(
+        `%${filters.search}%`,
+        `%${filters.search}%`
+      );
+    }
+
+    if (filters.status) {
+      sql += ` AND tickets.status = ?`;
+      params.push(filters.status);
+    }
+
+    if (filters.priority) {
+      sql += ` AND tickets.priority = ?`;
+      params.push(filters.priority);
+    }
+
+    sql += ` ORDER BY tickets.created_at DESC`;
+
+    db.all(sql, params, (err, rows) => {
       if (err) return reject(err);
       resolve(rows);
     });

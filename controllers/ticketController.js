@@ -5,25 +5,35 @@ const ticketController = {
 
     // Lista zgłoszeń
     async list(req, res) {
-        try {
-            const user = req.session.user;
-            let tickets;
+  try {
+    const user = req.session.user;
 
-            if (user.role === 'user') {
-                tickets = await Ticket.getByUser(user.id);
-            } else if (user.role === 'it') {
-                tickets = await Ticket.getAssignedTo(user.id);
-            } else {
-                tickets = await Ticket.getAll();
-            }
+    const filters = {
+      search: req.query.search || '',
+      status: req.query.status || '',
+      priority: req.query.priority || ''
+    };
 
-            res.render('tickets', { tickets });
+    let tickets;
 
-        } catch (err) {
-            console.error('Błąd pobierania zgłoszeń:', err);
-            res.status(500).send('Błąd serwera');
-        }
-    },
+    if (user.role === 'user') {
+      tickets = await Ticket.getByUser(user.id, filters);
+    } else if (user.role === 'it') {
+      tickets = await Ticket.getAssignedTo(user.id, filters);
+    } else {
+      tickets = await Ticket.getAll(filters);
+    }
+
+    res.render('tickets', {
+      tickets,
+      filters
+    });
+
+  } catch (err) {
+    console.error('Błąd pobierania zgłoszeń:', err);
+    res.status(500).send('Błąd serwera');
+  }
+},
 
     // Formularz nowego zgłoszenia
     showCreateForm(req, res) {

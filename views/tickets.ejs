@@ -11,6 +11,56 @@
 
   <a href="/tickets/new">Nowe zgłoszenie</a>
 
+  <h2>Wyszukiwanie i filtrowanie</h2>
+
+  <form method="GET" action="/tickets">
+
+    <label for="search">Szukaj:</label>
+    <input
+      type="text"
+      id="search"
+      name="search"
+      value="<%= filters?.search || '' %>"
+      placeholder="Tytuł lub opis"
+    >
+
+    <label for="status">Status:</label>
+    <select id="status" name="status">
+      <option value="">Wszystkie</option>
+      <option value="Nowe" <%= filters?.status === 'Nowe' ? 'selected' : '' %>>
+        Nowe
+      </option>
+      <option value="Oczekujące" <%= filters?.status === 'Oczekujące' ? 'selected' : '' %>>
+        Oczekujące
+      </option>
+      <option value="W trakcie" <%= filters?.status === 'W trakcie' ? 'selected' : '' %>>
+        W trakcie
+      </option>
+      <option value="Zamknięte" <%= filters?.status === 'Zamknięte' ? 'selected' : '' %>>
+        Zamknięte
+      </option>
+    </select>
+
+    <label for="priority">Priorytet:</label>
+    <select id="priority" name="priority">
+      <option value="">Wszystkie</option>
+      <option value="Niski" <%= filters?.priority === 'Niski' ? 'selected' : '' %>>
+        Niski
+      </option>
+      <option value="Średni" <%= filters?.priority === 'Średni' ? 'selected' : '' %>>
+        Średni
+      </option>
+      <option value="Wysoki" <%= filters?.priority === 'Wysoki' ? 'selected' : '' %>>
+        Wysoki
+      </option>
+    </select>
+
+    <button type="submit">Filtruj</button>
+
+  </form>
+
+  <br>
+
   <% if (tickets.length === 0) { %>
     <p>Brak zgłoszeń.</p>
   <% } else { %>
