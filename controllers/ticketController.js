@@ -113,6 +113,10 @@ const ticketController = {
                 return res.status(404).send('Nie znaleziono zgłoszenia');
             }
 
+            if (ticket.status === 'Zamknięte') {
+                return res.status(400).send('Nie można komentować zamkniętego zgłoszenia');
+            }
+
             if (
                 req.session.user.role === 'user' &&
                 ticket.created_by !== userId
@@ -148,6 +152,7 @@ const ticketController = {
         try {
             const ticketId = req.params.id;
             const { status } = req.body;
+
             const ticket = await Ticket.findById(ticketId);
 
             if (!ticket) {
@@ -159,6 +164,17 @@ const ticketController = {
                 ticket.assigned_to !== req.session.user.id
             ) {
                 return res.status(403).send('To zgłoszenie nie jest przypisane do Ciebie');
+            }
+
+            const allowedTransitions = {
+                'Nowe': ['Oczekujące'],
+                'Oczekujące': ['W trakcie'],
+                'W trakcie': ['Zamknięte'],
+                'Zamknięte': []
+            };
+
+            if (!allowedTransitions[ticket.status]?.includes(status)) {
+                return res.status(400).send('Niedozwolona zmiana statusu');
             }
 
             await Ticket.updateStatus(ticketId, status);
@@ -177,6 +193,16 @@ const ticketController = {
             const ticketId = req.params.id;
             const assignedTo = req.session.user.id;
 
+            const ticket = await Ticket.findById(ticketId);
+
+            if (!ticket) {
+                return res.status(404).send('Nie znaleziono zgłoszenia');
+            }
+
+            if (ticket.assigned_to) {
+                return res.status(400).send('Zgłoszenie jest już przypisane');
+            }
+
             await Ticket.assign(ticketId, assignedTo);
 
             await Ticket.updateStatus(ticketId, 'Oczekujące');
@@ -187,7 +213,7 @@ const ticketController = {
             console.error('Błąd przypisywania zgłoszenia:', err);
             res.status(500).send('Błąd serwera');
         }
-    }
+    },
 
 };
 

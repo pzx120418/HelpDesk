@@ -1,68 +1,98 @@
 <!DOCTYPE html>
 <html lang="pl">
+
 <head>
-  <meta charset="UTF-8">
-  <title>Szczegóły zgłoszenia</title>
+    <meta charset="UTF-8">
+    <title>Szczegóły zgłoszenia</title>
 </head>
+
 <body>
 
-  <h1>Szczegóły zgłoszenia</h1>
+    <h1>Szczegóły zgłoszenia</h1>
 
-  <p><strong>ID:</strong> <%= ticket.id %></p>
-  <p><strong>Tytuł:</strong> <%= ticket.title %></p>
-  <p><strong>Opis:</strong> <%= ticket.description %></p>
-  <p><strong>Kategoria:</strong> <%= ticket.category %></p>
-  <p><strong>Priorytet:</strong> <%= ticket.priority %></p>
-  <p><strong>Status:</strong> <%= ticket.status %></p>
+    <p><strong>ID:</strong>
+        <%= ticket.id %>
+    </p>
+    <p><strong>Tytuł:</strong>
+        <%= ticket.title %>
+    </p>
+    <p><strong>Opis:</strong>
+        <%= ticket.description %>
+    </p>
+    <p><strong>Kategoria:</strong>
+        <%= ticket.category %>
+    </p>
+    <p><strong>Priorytet:</strong>
+        <%= ticket.priority %>
+    </p>
+    <p><strong>Status:</strong>
+        <%= ticket.status %>
+    </p>
 
-  <form method="POST" action="/tickets/<%= ticket.id %>/status">
-    <label for="status">Zmień status:</label>
+    <% if (currentUser && (currentUser.role==='it' || currentUser.role==='admin' )) { %>
 
-    <select id="status" name="status">
-      <option value="Nowe" <%= ticket.status === 'Nowe' ? 'selected' : '' %>>
-        Nowe
-      </option>
+        <% if (ticket.status==='Nowe' ) { %>
+            <form method="POST" action="/tickets/<%= ticket.id %>/status">
+                <button type="submit" name="status" value="Oczekujące">
+                    Zmień na Oczekujące
+                </button>
+            </form>
+            <% } %>
 
-      <option value="Oczekujące" <%= ticket.status === 'Oczekujące' ? 'selected' : '' %>>
-        Oczekujące
-      </option>
+                <% if (ticket.status==='Oczekujące' ) { %>
+                    <form method="POST" action="/tickets/<%= ticket.id %>/status">
+                        <button type="submit" name="status" value="W trakcie">
+                            Zmień na W trakcie
+                        </button>
+                    </form>
+                    <% } %>
 
-      <option value="W trakcie" <%= ticket.status === 'W trakcie' ? 'selected' : '' %>>
-        W trakcie
-      </option>
+                        <% if (ticket.status==='W trakcie' ) { %>
+                            <form method="POST" action="/tickets/<%= ticket.id %>/status">
+                                <button type="submit" name="status" value="Zamknięte">
+                                    Zmień na Zamknięte
+                                </button>
+                            </form>
+                            <% } %>
 
-      <option value="Zamknięte" <%= ticket.status === 'Zamknięte' ? 'selected' : '' %>>
-        Zamknięte
-      </option>
-    </select>
+                                <% } %>
 
-    <button type="submit">Zmień status</button>
-  </form>
+                                    <p><strong>Utworzone przez:</strong>
+                                        <%= ticket.creator_name %>
+                                    </p>
+                                    <p><strong>Przypisane do:</strong>
+                                        <%= ticket.assigned_name || '-' %>
+                                    </p>
+                                    <% if (currentUser && currentUser.role==='it' && !ticket.assigned_to) { %>
+                                        <form method="POST" action="/tickets/<%= ticket.id %>/assign">
+                                            <button type="submit">Przypisz do mnie</button>
+                                        </form>
+                                        <% } %>
+                                            <h2>Komentarze</h2>
 
-  <p><strong>Utworzone przez:</strong> <%= ticket.creator_name %></p>
-  <p><strong>Przypisane do:</strong> <%= ticket.assigned_name || '-' %></p>
-  <% if (currentUser && currentUser.role === 'it' && !ticket.assigned_to) { %>
-  <form method="POST" action="/tickets/<%= ticket.id %>/assign">
-    <button type="submit">Przypisz do mnie</button>
-  </form>
-<% } %>
-  <h2>Komentarze</h2>
+                                            <% if (comments.length===0) { %>
+                                                <p>Brak komentarzy.</p>
+                                                <% } else { %>
 
-  <% if (comments.length === 0) { %>
-    <p>Brak komentarzy.</p>
-  <% } else { %>
+                                                    <% comments.forEach(comment=> { %>
+                                                        <div>
+                                                            <strong>
+                                                                <%= comment.user_name %>
+                                                            </strong>
+                                                            <p>
+                                                                <%= comment.content %>
+                                                            </p>
+                                                            <small>
+                                                                <%= comment.created_at %>
+                                                            </small>
+                                                        </div>
 
-    <% comments.forEach(comment => { %>
-      <div>
-        <strong><%= comment.user_name %></strong>
-        <p><%= comment.content %></p>
-        <small><%= comment.created_at %></small>
-      </div>
+                                                        <hr>
+                                                        <% }) %>
 
-      <hr>
-    <% }) %>
+                                                            <% } %>
 
-  <% } %>
+                                                                <% if (ticket.status !== 'Zamknięte') { %>
 
   <h2>Dodaj komentarz</h2>
 
@@ -72,9 +102,12 @@
     <button type="submit">Dodaj komentarz</button>
   </form>
 
-  <br>
+<% } %>
 
-  <a href="/tickets">Wróć do zgłoszeń</a>
+                                                                <br>
+
+                                                                <a href="/tickets">Wróć do zgłoszeń</a>
 
 </body>
+
 </html>
