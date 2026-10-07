@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zgłoszenia - HelpDesk</title>
+</head>
+
+<body>
+
+    <h1>
+        <%= currentUser && currentUser.role==='user' ? 'Moje zgłoszenia' : 'Zgłoszenia' %>
+    </h1>
+
+    <a href="/tickets/new">Nowe zgłoszenie</a>
+
+    <h2>Wyszukiwanie i filtrowanie</h2>
+
+    <form method="GET" action="/tickets">
+
+        <label for="search">Szukaj:</label>
+        <input type="text" id="search" name="search" value="<%= filters?.search || '' %>" placeholder="Tytuł lub opis">
+        <% if (currentUser && currentUser.role==='it' ) { %>
+
+            <label for="assignment">Zakres:</label>
+
+            <select id="assignment" name="assignment">
+                <option value="" <%=!filters?.assignment ? 'selected' : '' %>>
+                    Wszystkie
+                </option>
+
+                <option value="mine" <%=filters?.assignment==='mine' ? 'selected' : '' %>>
+                    Moje zgłoszenia
+                </option>
+
+                <option value="available" <%=filters?.assignment==='available' ? 'selected' : '' %>>
+                    Dostępne zgłoszenia
+                </option>
+            </select>
+
+            <% } %>
+                <label for="status">Status:</label>
+                <select id="status" name="status">
+                    <option value="">Wszystkie</option>
+                    <option value="Nowe" <%=filters?.status==='Nowe' ? 'selected' : '' %>>
+                        Nowe
+                    </option>
+                    <option value="Oczekujące" <%=filters?.status==='Oczekujące' ? 'selected' : '' %>>
+                        Oczekujące
+                    </option>
+                    <option value="W trakcie" <%=filters?.status==='W trakcie' ? 'selected' : '' %>>
+                        W trakcie
+                    </option>
+                    <option value="Zamknięte" <%=filters?.status==='Zamknięte' ? 'selected' : '' %>>
+                        Zamknięte
+                    </option>
+                </select>
+
+                <label for="priority">Priorytet:</label>
+                <select id="priority" name="priority">
+                    <option value="">Wszystkie</option>
+                    <option value="Niski" <%=filters?.priority==='Niski' ? 'selected' : '' %>>
+                        Niski
+                    </option>
+                    <option value="Średni" <%=filters?.priority==='Średni' ? 'selected' : '' %>>
+                        Średni
+                    </option>
+                    <option value="Wysoki" <%=filters?.priority==='Wysoki' ? 'selected' : '' %>>
+                        Wysoki
+                    </option>
+                </select>
+
+                <button type="submit">Filtruj</button>
+
+    </form>
+
+    <br>
+
+    <% if (tickets.length===0) { %>
+        <p>Brak zgłoszeń.</p>
+        <% } else { %>
+
+            <table border="1">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Tytuł</th>
+                        <th>Kategoria</th>
+                        <th>Priorytet</th>
+                        <th>Status</th>
+                        <th>Utworzone przez</th>
+                        <th>Przypisane do</th>
+                        <th>Utworzone</th>
+                        <th>Ostatnia zmiana</th>
+                        <th>Szczegóły</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <% tickets.forEach(ticket=> { %>
+                        <tr>
+                            <td>
+                                <%= ticket.id %>
+                            </td>
+                            <td>
+                                <%= ticket.title %>
+                            </td>
+                            <td>
+                                <%= ticket.category %>
+                            </td>
+                            <td>
+                                <%= ticket.priority %>
+                            </td>
+                            <td>
+                                <%= ticket.status %>
+                            </td>
+                            <td>
+                                <%= ticket.creator_name || '-' %>
+                            </td>
+                            <td>
+                                <%= ticket.assigned_name || '-' %>
+                            </td>
+                            <td>
+                                <%= ticket.created_at %>
+                            </td>
+                            <td>
+                                <%= ticket.updated_at %>
+                            </td>
+                            <td>
+                                <a href="/tickets/<%= ticket.id %>">Zobacz</a>
+                            </td>
+                        </tr>
+                        <% }) %>
+                </tbody>
+            </table>
+
+            <% } %>
+
+</body>
+
+</html>
