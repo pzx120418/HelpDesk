@@ -5,35 +5,35 @@ const ticketController = {
 
     // Lista zgłoszeń
     async list(req, res) {
-  try {
-    const user = req.session.user;
+        try {
+            const user = req.session.user;
 
-    const filters = {
-      search: req.query.search || '',
-      status: req.query.status || '',
-      priority: req.query.priority || ''
-    };
+            const filters = {
+                search: req.query.search || '',
+                status: req.query.status || '',
+                priority: req.query.priority || ''
+            };
 
-    let tickets;
+            let tickets;
 
-    if (user.role === 'user') {
-      tickets = await Ticket.getByUser(user.id, filters);
-    } else if (user.role === 'it') {
-      tickets = await Ticket.getAssignedTo(user.id, filters);
-    } else {
-      tickets = await Ticket.getAll(filters);
-    }
+            if (user.role === 'user') {
+                tickets = await Ticket.getByUser(user.id, filters);
+            } else if (user.role === 'it') {
+                tickets = await Ticket.getAssignedTo(user.id, filters);
+            } else {
+                tickets = await Ticket.getAll(filters);
+            }
 
-    res.render('tickets', {
-      tickets,
-      filters
-    });
+            res.render('tickets', {
+                tickets,
+                filters
+            });
 
-  } catch (err) {
-    console.error('Błąd pobierania zgłoszeń:', err);
-    res.status(500).send('Błąd serwera');
-  }
-},
+        } catch (err) {
+            console.error('Błąd pobierania zgłoszeń:', err);
+            res.status(500).send('Błąd serwera');
+        }
+    },
 
     // Formularz nowego zgłoszenia
     showCreateForm(req, res) {
@@ -46,9 +46,19 @@ const ticketController = {
             const { title, description, category, priority } = req.body;
             const createdBy = req.session.user.id;
 
+            if (
+                !title ||
+                !title.trim() ||
+                !description ||
+                !description.trim() ||
+                !category
+            ) {
+                return res.status(400).send('Tytuł, opis i kategoria są wymagane');
+            }
+
             await Ticket.create(
-                title,
-                description,
+                title.trim(),
+                description.trim(),
                 category,
                 priority,
                 createdBy
@@ -96,9 +106,34 @@ const ticketController = {
         try {
             const ticketId = req.params.id;
             const userId = req.session.user.id;
+
+            const ticket = await Ticket.findById(ticketId);
+
+            if (!ticket) {
+                return res.status(404).send('Nie znaleziono zgłoszenia');
+            }
+
+            if (
+                req.session.user.role === 'user' &&
+                ticket.created_by !== userId
+            ) {
+                return res.status(403).send('Brak dostępu do tego zgłoszenia');
+            }
+
+            if (
+                req.session.user.role === 'it' &&
+                ticket.assigned_to !== userId
+            ) {
+                return res.status(403).send('To zgłoszenie nie jest przypisane do Ciebie');
+            }
+
             const { content } = req.body;
 
-            await Comment.create(ticketId, userId, content);
+            if (!content || !content.trim()) {
+                return res.status(400).send('Komentarz nie może być pusty');
+            }
+
+            await Comment.create(ticketId, userId, content.trim());
 
             res.redirect(`/tickets/${ticketId}`);
 
