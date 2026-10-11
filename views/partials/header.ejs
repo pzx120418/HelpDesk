@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helpdesk</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<% if (currentUser) { %>
+  <nav class="menu">
+    <div class="menu-wnetrze">
+      <a href="/dashboard" class="logo">Helpdesk</a>
+
+      <div class="menu-linki">
+        <a href="/dashboard">Dashboard</a>
+
+        <% if (currentUser.role === 'user') { %>
+          <a href="/tickets">Moje zgłoszenia</a>
+          <a href="/tickets/new">Nowe zgłoszenie</a>
+        <% } %>
+
+        <% if (currentUser.role === 'it') { %>
+          <a href="/tickets">Zgłoszenia do obsługi</a>
+        <% } %>
+
+        <% if (currentUser.role === 'admin') { %>
+          <a href="/tickets">Wszystkie zgłoszenia</a>
+          <a href="/users">Użytkownicy</a>
+        <% } %>
+      </div>
+
+      <div class="menu-uzytkownik">
+        <span><%= currentUser.name %></span>
+        <a href="/auth/logout" class="przycisk-wyloguj">Wyloguj</a>
+      </div>
+    </div>
+  </nav>
+<% } %>

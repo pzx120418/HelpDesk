@@ -72,3 +72,7 @@ app.get('/admin', authMiddleware.hasRole('admin'), (req, res) => {
 app.listen(PORT, () => {
   console.log(`aplikacja działa na http://localhost:${PORT}`);
 });
+
+/*dodaje zeby CSS sie zaladowal*/
+
+app.use(express.static(path.join(__dirname, 'public')));
