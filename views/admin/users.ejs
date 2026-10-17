@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Użytkownicy – HelpDesk</title>
+  <style>
+    body { font-family: sans-serif; margin: 2rem; background: #f0f2f5; }
+    h1 { font-size: 1.4rem; }
+    table { border-collapse: collapse; width: 100%; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+    th, td { padding: .6rem 1rem; text-align: left; border-bottom: 1px solid #eee; }
+    th { background: #4f46e5; color: #fff; }
+    a { color: #4f46e5; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .success { background: #d1fae5; color: #065f46; padding: .5rem .75rem; border-radius: 4px; margin-bottom: 1rem; font-size: .875rem; }
+    .nav { margin-bottom: 1rem; }
+    .nav a { margin-right: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="/dashboard">← dashboard</a>
+    <a href="/admin/users/add">+ dodaj użytkownika</a>
+  </div>
+
+  <h1>Użytkownicy</h1>
+
+  <% if (success) { %>
+    <div class="success"><%= success %></div>
+  <% } %>
+
+  <table>
+    <thead>
+      <tr>
+        <th>id</th>
+        <th>imię</th>
+        <th>email</th>
+        <th>rola</th>
+        <th>utworzony</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% users.forEach(u => { %>
+        <tr>
+          <td><%= u.id %></td>
+          <td><%= u.name %></td>
+          <td><%= u.email %></td>
+          <td><%= u.role %></td>
+          <td><%= u.created_at %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</body>
+</html>

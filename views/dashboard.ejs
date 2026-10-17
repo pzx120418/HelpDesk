@@ -40,6 +40,11 @@
 
   <a href="/tickets">Zgłoszenia</a>
 
+  <% if (user.role === 'admin') { %>
+    <br><br>
+    <a href="/admin/users">Zarządzaj użytkownikami</a>
+  <% } %>
+
   <br><br>
 
   <a href="/auth/logout">Wyloguj się</a>
