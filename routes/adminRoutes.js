@@ -11,3 +11,4 @@ router.get('/users/add', userController.showAddUser);
 router.post('/users/add', userController.handleAddUser);
 
 module.exports = router;
+

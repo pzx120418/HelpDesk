@@ -52,9 +52,14 @@ app.get('/dashboard', authMiddleware.isLoggedIn, async (req, res) => {
       }
     }
 
+    const recentTickets = req.session.user.role === 'user'
+      ? await Ticket.getRecent(req.session.user.id)
+      : await Ticket.getRecent();
+
     res.render('dashboard', {
       user: req.session.user,
-      stats
+      stats,
+      recentTickets
     });
 
   } catch (err) {

@@ -36,6 +36,25 @@
 
   <% } %>
 
+  <% if (recentTickets && recentTickets.length > 0) { %>
+    <hr>
+    <h2>Ostatnie zgłoszenia</h2>
+    <table border="1" cellpadding="6" cellspacing="0" style="border-collapse: collapse;">
+      <tr>
+        <th>id</th><th>tytuł</th><th>status</th><th>priorytet</th><th>data</th>
+      </tr>
+      <% recentTickets.forEach(t => { %>
+        <tr>
+          <td><%= t.id %></td>
+          <td><a href="/tickets/<%= t.id %>"><%= t.title %></a></td>
+          <td><%= t.status %></td>
+          <td><%= t.priority %></td>
+          <td><%= t.created_at %></td>
+        </tr>
+      <% }) %>
+    </table>
+  <% } %>
+
   <hr>
 
   <a href="/tickets">Zgłoszenia</a>
