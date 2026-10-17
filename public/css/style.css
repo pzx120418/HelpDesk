@@ -365,3 +365,81 @@ h3 { font-size: 1.1rem; }
   background: var(--kolor-glowny-jasny);
   color: var(--kolor-glowny);
 }
+
+/* ===== NAGŁÓWEK Z PRZYCISKIEM ===== */
+.naglowek-strony-z-przyciskiem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* ===== PASEK FILTRÓW ===== */
+.filtry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.filtry input,
+.filtry select {
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--tekst);
+  background: var(--tlo-karty);
+  border: 1px solid var(--ramka);
+  border-radius: 10px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.filtry input[type="search"] {
+  flex: 1;
+  min-width: 220px;
+}
+
+.filtry input:focus,
+.filtry select:focus {
+  outline: none;
+  border-color: var(--kolor-glowny);
+  box-shadow: 0 0 0 4px var(--kolor-glowny-jasny);
+}
+
+/* ===== PRZYCISK DRUGORZĘDNY ===== */
+.przycisk-drugi {
+  background: var(--tlo-karty);
+  color: var(--tekst);
+  border: 1px solid var(--ramka);
+}
+
+.przycisk-drugi:hover {
+  background: var(--tlo-karty);
+  border-color: var(--kolor-glowny);
+  color: var(--kolor-glowny);
+}
+
+/* ===== ZNACZKI PRIORYTETU ===== */
+.badge-niski  { background: #f1f0f7; color: #6b6880; }
+.badge-sredni { background: #fef3c7; color: #b45309; }
+.badge-wysoki { background: #fde8ea; color: #d64550; }
+
+
+.przygaszony {
+  color: var(--tekst-przygaszony);
+}
+
+.tabela-podtytul {
+  color: var(--tekst-przygaszony);
+  font-size: 0.85rem;
+}
+
+.tabela td a {
+  font-weight: 600;
+}
+
+.filtry .przycisk {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 20px;
+  font-size: 0.95rem;
+}
