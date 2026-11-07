@@ -1,3 +1,4 @@
+<%_ const aktywna = typeof activePage !== 'undefined' ? activePage : ''; _%>
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -19,20 +20,20 @@
       <a href="/dashboard" class="logo">Helpdesk</a>
 
       <div class="menu-linki">
-        <a href="/dashboard">Dashboard</a>
+        <a href="/dashboard" class="<%= aktywna === 'dashboard' ? 'aktywny' : '' %>">Dashboard</a>
 
         <% if (currentUser.role === 'user') { %>
-          <a href="/tickets">Moje zgłoszenia</a>
-          <a href="/tickets/new">Nowe zgłoszenie</a>
+          <a href="/tickets" class="<%= aktywna === 'tickets' ? 'aktywny' : '' %>">Moje zgłoszenia</a>
+          <a href="/tickets/new" class="<%= aktywna === 'new' ? 'aktywny' : '' %>">Nowe zgłoszenie</a>
         <% } %>
 
         <% if (currentUser.role === 'it') { %>
-          <a href="/tickets">Zgłoszenia do obsługi</a>
+          <a href="/tickets" class="<%= aktywna === 'tickets' ? 'aktywny' : '' %>">Zgłoszenia do obsługi</a>
         <% } %>
 
         <% if (currentUser.role === 'admin') { %>
-          <a href="/tickets">Wszystkie zgłoszenia</a>
-          <a href="/users">Użytkownicy</a>
+          <a href="/tickets" class="<%= aktywna === 'tickets' ? 'aktywny' : '' %>">Wszystkie zgłoszenia</a>
+          <a href="/users" class="<%= aktywna === 'users' ? 'aktywny' : '' %>">Użytkownicy</a>
         <% } %>
       </div>
 
