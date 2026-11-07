@@ -1,16 +1,49 @@
-/* ===== ZMIENNE (nasza paleta kolorów) ===== */
+/* ===== ZMIENNE: CIEMNY MOTYW (domyślny) ===== */
 :root {
+  color-scheme: dark;
+
+  --kolor-glowny: #7c5cff;
+  --kolor-glowny-ciemny: #6a47f5;
+  --kolor-glowny-jasny: rgba(124, 92, 255, 0.18);
+  --kolor-akcent-jasny: #a78bfa;
+  --kolor-link: #a78bfa;
+
+  --tlo: #15141b;
+  --tlo-karty: #1e1d26;
+  --tlo-pola: #272531;
+  --tekst: #ecebf3;
+  --tekst-przygaszony: #9c99b0;
+  --ramka: #302e3d;
+  --placeholder: #6f6c85;
+
+  --kolor-sukces: #34d399;
+  --kolor-blad: #ff6b76;
+
+  --promien: 12px;
+  --cien: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+/* ===== ZMIENNE: JASNY MOTYW ===== */
+:root[data-motyw="light"] {
+  color-scheme: light;
+
   --kolor-glowny: #6d4aff;
   --kolor-glowny-ciemny: #5836e0;
   --kolor-glowny-jasny: #efeaff;
+  --kolor-akcent-jasny: #a78bfa;
+  --kolor-link: #6d4aff;
+
   --tlo: #f7f7fb;
   --tlo-karty: #ffffff;
+  --tlo-pola: #f4f3fa;
   --tekst: #1f1d2b;
   --tekst-przygaszony: #6b6880;
   --ramka: #e6e4f0;
+  --placeholder: #a19eb5;
+
   --kolor-sukces: #1f9d6b;
   --kolor-blad: #d64550;
-  --promien: 12px;
+
   --cien: 0 2px 10px rgba(31, 29, 43, 0.06);
 }
 
@@ -27,10 +60,13 @@ body {
   background: var(--tlo);
   color: var(--tekst);
   line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 a {
-  color: var(--kolor-glowny);
+  color: var(--kolor-link);
   text-decoration: none;
 }
 
@@ -47,8 +83,18 @@ h1 { font-size: 1.75rem; }
 h2 { font-size: 1.35rem; }
 h3 { font-size: 1.1rem; }
 
+::placeholder {
+  color: var(--placeholder);
+}
+
+.przygaszony {
+  color: var(--tekst-przygaszony);
+}
+
 /* ===== KONTENER (środkowa kolumna z treścią) ===== */
 .kontener {
+  width: 100%;
+  flex: 1;
   max-width: 1100px;
   margin: 0 auto;
   padding: 32px 24px;
@@ -76,11 +122,7 @@ h3 { font-size: 1.1rem; }
 .logo {
   font-weight: 700;
   font-size: 1.25rem;
-  color: var(--kolor-glowny);
-}
-
-.logo:hover {
-  text-decoration: none;
+  color: var(--kolor-link);
 }
 
 .menu-linki {
@@ -99,8 +141,32 @@ h3 { font-size: 1.1rem; }
 
 .menu-linki a:hover {
   background: var(--kolor-glowny-jasny);
-  color: var(--kolor-glowny);
+  color: var(--kolor-link);
   text-decoration: none;
+}
+
+.menu-linki a.aktywny {
+  background: var(--kolor-glowny-jasny);
+  color: var(--kolor-link);
+}
+
+.menu-grupa {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.menu-linki a.menu-plus {
+  padding: 2px 10px;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--kolor-link);
+  border: 1px solid var(--ramka);
+}
+
+.menu-linki a.menu-plus:hover {
+  border-color: var(--kolor-glowny);
 }
 
 .menu-uzytkownik {
@@ -112,17 +178,66 @@ h3 { font-size: 1.1rem; }
 
 .przycisk-wyloguj {
   padding: 8px 16px;
-  border: 1px solid var(--ramka);
+  border: 1px solid var(--kolor-link);
   border-radius: 8px;
-  color: var(--tekst);
+  color: var(--kolor-link);
   font-size: 0.9rem;
-  transition: border-color 0.15s, color 0.15s;
+  font-weight: 500;
+  transition: background 0.15s;
 }
 
 .przycisk-wyloguj:hover {
-  border-color: var(--kolor-glowny);
-  color: var(--kolor-glowny);
+  background: var(--kolor-glowny-jasny);
   text-decoration: none;
+}
+
+/* ===== STOPKA I PRZEŁĄCZNIK MOTYWU ===== */
+.stopka {
+  background: var(--tlo-karty);
+  border-top: 1px solid var(--ramka);
+  color: var(--tekst-przygaszony);
+  font-size: 0.85rem;
+}
+
+.stopka-wnetrze {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.przelacznik-motywu {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--tlo-pola);
+  border: 1px solid var(--ramka);
+  border-radius: 999px;
+}
+
+.motyw-przycisk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tekst-przygaszony);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.motyw-przycisk:hover {
+  color: var(--tekst);
+}
+
+.motyw-przycisk[aria-pressed="true"] {
+  background: var(--kolor-glowny);
+  color: #fff;
 }
 
 /* ===== FORMULARZE ===== */
@@ -145,7 +260,7 @@ h3 { font-size: 1.1rem; }
   font-family: inherit;
   font-size: 1rem;
   color: var(--tekst);
-  background: var(--tlo-karty);
+  background: var(--tlo-pola);
   border: 1px solid var(--ramka);
   border-radius: 10px;
   transition: border-color 0.15s, box-shadow 0.15s;
@@ -159,19 +274,48 @@ h3 { font-size: 1.1rem; }
   box-shadow: 0 0 0 4px var(--kolor-glowny-jasny);
 }
 
+.pole textarea {
+  min-height: 160px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.pole-podpowiedz {
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: var(--tekst-przygaszony);
+}
+
+.wymagane {
+  color: var(--kolor-blad);
+}
+
+.pola-rzad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.formularz-akcje {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
 /* ===== PRZYCISKI ===== */
 .przycisk {
   display: inline-block;
   padding: 12px 24px;
   background: var(--kolor-glowny);
   color: #fff;
-  border: none;
+  border: 1px solid transparent;
   border-radius: 10px;
   font-family: inherit;
   font-size: 1rem;
   font-weight: 600;
+  text-align: center;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .przycisk:hover {
@@ -183,6 +327,43 @@ h3 { font-size: 1.1rem; }
   width: 100%;
 }
 
+.przycisk-drugi {
+  background: transparent;
+  color: var(--tekst);
+  border-color: var(--ramka);
+}
+
+.przycisk-drugi:hover {
+  background: transparent;
+  border-color: var(--kolor-glowny);
+  color: var(--kolor-link);
+}
+
+.przycisk-niebezpieczny {
+  color: var(--kolor-blad);
+}
+
+.przycisk-niebezpieczny:hover {
+  background: transparent;
+  border-color: var(--kolor-blad);
+  color: var(--kolor-blad);
+}
+
+.przycisk-tekstowy {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--tekst-przygaszony);
+  cursor: pointer;
+}
+
+.przycisk-tekstowy-usun:hover {
+  color: var(--kolor-blad);
+}
+
 /* ===== KOMUNIKATY ===== */
 .komunikat {
   padding: 12px 16px;
@@ -192,16 +373,16 @@ h3 { font-size: 1.1rem; }
 }
 
 .komunikat-blad {
-  background: #fdecee;
+  background: rgba(255, 107, 118, 0.12);
   color: var(--kolor-blad);
-  border: 1px solid #f6c9ce;
+  border: 1px solid rgba(255, 107, 118, 0.35);
 }
 
 /* ===== STRONA LOGOWANIA ===== */
 .logowanie {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  min-height: 100vh;
+  flex: 1;
 }
 
 .logowanie-panel {
@@ -254,6 +435,12 @@ h3 { font-size: 1.1rem; }
   color: var(--tekst-przygaszony);
 }
 
+.naglowek-strony-z-przyciskiem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
 /* ===== KAFELKI ZE STATYSTYKAMI ===== */
 .kafelki {
   display: grid;
@@ -264,10 +451,11 @@ h3 { font-size: 1.1rem; }
 
 .kafelek {
   background: var(--tlo-karty);
+  border: 1px solid var(--ramka);
+  border-top: 4px solid var(--kolor-akcent-jasny);
   border-radius: var(--promien);
   box-shadow: var(--cien);
   padding: 24px;
-  border-top: 4px solid var(--kolor-akcent, var(--kolor-glowny));
 }
 
 .kafelek-liczba {
@@ -281,17 +469,18 @@ h3 { font-size: 1.1rem; }
   font-size: 0.9rem;
 }
 
-.kafelek-nowe       { --kolor-akcent: #6d4aff; }
-.kafelek-oczekujace { --kolor-akcent: #f59e0b; }
-.kafelek-wtrakcie   { --kolor-akcent: #3b82f6; }
-.kafelek-zamkniete  { --kolor-akcent: #1f9d6b; }
-
-/* ===== KARTA (biały blok na treść) ===== */
+/* ===== KARTA (blok na treść) ===== */
 .karta {
   background: var(--tlo-karty);
+  border: 1px solid var(--ramka);
   border-radius: var(--promien);
   box-shadow: var(--cien);
   padding: 24px;
+}
+
+.karta > h2,
+.karta > h3 {
+  margin-bottom: 8px;
 }
 
 .karta-naglowek {
@@ -299,6 +488,26 @@ h3 { font-size: 1.1rem; }
   justify-content: space-between;
   align-items: center;
   margin-bottom: 16px;
+}
+
+.karta-waska {
+  max-width: 720px;
+}
+
+.karta-blad {
+  max-width: 480px;
+  margin: 64px auto 0;
+  text-align: center;
+}
+
+.karta-blad h1 {
+  color: var(--kolor-blad);
+  margin-bottom: 8px;
+}
+
+.karta-blad p {
+  color: var(--tekst-przygaszony);
+  margin-bottom: 24px;
 }
 
 /* ===== TABELA ===== */
@@ -322,12 +531,21 @@ h3 { font-size: 1.1rem; }
   border-bottom: 1px solid var(--ramka);
 }
 
+.tabela td a {
+  font-weight: 600;
+}
+
 .tabela tr:last-child td {
   border-bottom: none;
 }
 
 .tabela tbody tr:hover {
-  background: var(--tlo);
+  background: var(--tlo-pola);
+}
+
+.tabela-podtytul {
+  color: var(--tekst-przygaszony);
+  font-size: 0.85rem;
 }
 
 .pusto {
@@ -336,7 +554,7 @@ h3 { font-size: 1.1rem; }
   color: var(--tekst-przygaszony);
 }
 
-/* ===== ZNACZKI STATUSÓW ===== */
+/* ===== ZNACZKI (STATUSY I PRIORYTETY) ===== */
 .badge {
   display: inline-block;
   padding: 4px 12px;
@@ -345,33 +563,14 @@ h3 { font-size: 1.1rem; }
   font-weight: 600;
 }
 
-.badge-nowe       { background: #efeaff; color: #5836e0; }
-.badge-oczekujace { background: #fef3c7; color: #b45309; }
-.badge-wtrakcie   { background: #dbeafe; color: #1d4ed8; }
-.badge-zamkniete  { background: #d1fae5; color: #047857; }
+.badge-nowe       { background: rgba(124, 92, 255, 0.18); color: #b9a6ff; }
+.badge-oczekujace { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+.badge-wtrakcie   { background: rgba(59, 130, 246, 0.18); color: #7db3ff; }
+.badge-zamkniete  { background: rgba(52, 211, 153, 0.16); color: #4fd1a0; }
 
-.karta-powitanie {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 32px;
-}
-
-.karta-powitanie p {
-  color: var(--tekst-przygaszony);
-}
-
-.menu-linki a.aktywny {
-  background: var(--kolor-glowny-jasny);
-  color: var(--kolor-glowny);
-}
-
-/* ===== NAGŁÓWEK Z PRZYCISKIEM ===== */
-.naglowek-strony-z-przyciskiem {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
+.badge-niski      { background: rgba(156, 153, 176, 0.16); color: #b4b1c7; }
+.badge-sredni     { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+.badge-wysoki     { background: rgba(255, 107, 118, 0.16); color: #ff8a93; }
 
 /* ===== PASEK FILTRÓW ===== */
 .filtry {
@@ -405,76 +604,11 @@ h3 { font-size: 1.1rem; }
   box-shadow: 0 0 0 4px var(--kolor-glowny-jasny);
 }
 
-/* ===== PRZYCISK DRUGORZĘDNY ===== */
-.przycisk-drugi {
-  background: var(--tlo-karty);
-  color: var(--tekst);
-  border: 1px solid var(--ramka);
-}
-
-.przycisk-drugi:hover {
-  background: var(--tlo-karty);
-  border-color: var(--kolor-glowny);
-  color: var(--kolor-glowny);
-}
-
-/* ===== ZNACZKI PRIORYTETU ===== */
-.badge-niski  { background: #f1f0f7; color: #6b6880; }
-.badge-sredni { background: #fef3c7; color: #b45309; }
-.badge-wysoki { background: #fde8ea; color: #d64550; }
-
-
-.przygaszony {
-  color: var(--tekst-przygaszony);
-}
-
-.tabela-podtytul {
-  color: var(--tekst-przygaszony);
-  font-size: 0.85rem;
-}
-
-.tabela td a {
-  font-weight: 600;
-}
-
 .filtry .przycisk {
   display: inline-flex;
   align-items: center;
   padding: 10px 20px;
   font-size: 0.95rem;
-}
-
-/* ===== FORMULARZ ZGŁOSZENIA ===== */
-.karta-waska {
-  max-width: 720px;
-}
-
-.pola-rzad {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-}
-
-.pole textarea {
-  min-height: 160px;
-  resize: vertical;
-  line-height: 1.5;
-}
-
-.pole-podpowiedz {
-  margin-top: 6px;
-  font-size: 0.85rem;
-  color: var(--tekst-przygaszony);
-}
-
-.wymagane {
-  color: var(--kolor-blad);
-}
-
-.formularz-akcje {
-  display: flex;
-  gap: 12px;
-  margin-top: 8px;
 }
 
 /* ===== SZCZEGÓŁY ZGŁOSZENIA ===== */
@@ -516,11 +650,6 @@ h3 { font-size: 1.1rem; }
   white-space: pre-wrap;
 }
 
-.karta > h2,
-.karta > h3 {
-  margin-bottom: 8px;
-}
-
 .dane {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -537,7 +666,14 @@ h3 { font-size: 1.1rem; }
   font-weight: 500;
 }
 
-/* komentarze */
+.akcje-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* ===== KOMENTARZE ===== */
 .komentarz {
   padding: 16px 0;
   border-bottom: 1px solid var(--ramka);
@@ -564,7 +700,7 @@ h3 { font-size: 1.1rem; }
 
 .komentarz-akcje summary {
   cursor: pointer;
-  color: var(--kolor-glowny);
+  color: var(--kolor-link);
   font-weight: 500;
   list-style: none;
 }
@@ -585,39 +721,16 @@ h3 { font-size: 1.1rem; }
   margin-top: 24px;
 }
 
-.przycisk-tekstowy {
-  background: none;
-  border: none;
-  padding: 0;
-  font-family: inherit;
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--tekst-przygaszony);
-  cursor: pointer;
-}
+/* ===== JASNY MOTYW: POPRAWKI KOLORÓW ZAPISANYCH NA STAŁE ===== */
+:root[data-motyw="light"] .badge-nowe       { background: #efeaff; color: #5836e0; }
+:root[data-motyw="light"] .badge-oczekujace { background: #fef3c7; color: #b45309; }
+:root[data-motyw="light"] .badge-wtrakcie   { background: #dbeafe; color: #1d4ed8; }
+:root[data-motyw="light"] .badge-zamkniete  { background: #d1fae5; color: #047857; }
+:root[data-motyw="light"] .badge-niski      { background: #f1f0f7; color: #6b6880; }
+:root[data-motyw="light"] .badge-sredni     { background: #fef3c7; color: #b45309; }
+:root[data-motyw="light"] .badge-wysoki     { background: #fde8ea; color: #d64550; }
 
-.przycisk-tekstowy-usun:hover {
-  color: var(--kolor-blad);
-}
-
-/* akcje w panelu bocznym */
-.akcje-lista {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 16px;
-}
-
-.przycisk-pelny {
-  text-align: center;
-}
-
-.przycisk-niebezpieczny {
-  color: var(--kolor-blad);
-}
-
-.przycisk-niebezpieczny:hover {
-  background: var(--tlo-karty);
-  border-color: var(--kolor-blad);
-  color: var(--kolor-blad);
+:root[data-motyw="light"] .komunikat-blad {
+  background: #fdecee;
+  border-color: #f6c9ce;
 }

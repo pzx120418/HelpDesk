@@ -4,6 +4,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+    // ustawia motyw zanim strona się wyświetli, żeby nie było mignięcia
+    (function () {
+      var motyw = null;
+      try { motyw = localStorage.getItem('motyw'); } catch (e) {}
+      if (motyw !== 'light' && motyw !== 'dark') {
+        motyw = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      document.documentElement.setAttribute('data-motyw', motyw);
+    })();
+  </script>
   <title>Helpdesk</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,16 +28,18 @@
 <% if (currentUser) { %>
   <nav class="menu">
     <div class="menu-wnetrze">
-      <a href="/dashboard" class="logo">Helpdesk</a>
+      <span class="logo">Helpdesk</span>
 
       <div class="menu-linki">
         <a href="/dashboard" class="<%= aktywna === 'dashboard' ? 'aktywny' : '' %>">Dashboard</a>
 
-        <% if (currentUser.role === 'user') { %>
-          <a href="/tickets" class="<%= aktywna === 'tickets' ? 'aktywny' : '' %>">Moje zgłoszenia</a>
-          <a href="/tickets/new" class="<%= aktywna === 'new' ? 'aktywny' : '' %>">Nowe zgłoszenie</a>
-        <% } %>
-
+       <% if (currentUser.role === 'user') { %>
+        <span class="menu-grupa">
+         <a href="/tickets" class="<%= aktywna === 'tickets' ? 'aktywny' : '' %>">Moje zgłoszenia</a>
+         <a href="/tickets/new" class="menu-plus <%= aktywna === 'new' ? 'aktywny' : '' %>"
+            title="Nowe zgłoszenie" aria-label="Nowe zgłoszenie">+</a>
+         </span>
+<% } %>
         <% if (currentUser.role === 'it') { %>
           <a href="/tickets" class="<%= aktywna === 'tickets' ? 'aktywny' : '' %>">Zgłoszenia do obsługi</a>
         <% } %>

@@ -30,6 +30,17 @@
         </div>
 
         <div class="pole">
+          <label for="type">Typ zgłoszenia <span class="wymagane">*</span></label>
+          <select id="type" name="type" required>
+            <option value="" disabled selected>Wybierz typ</option>
+            <option value="Incydent">Incydent</option>
+            <option value="Żądanie usługi">Żądanie usługi</option>
+            <option value="Problem">Problem</option>
+            <option value="Zmiana">Zmiana</option>
+          </select>
+        </div>
+
+        <div class="pole">
           <label for="priority">Priorytet</label>
           <select id="priority" name="priority">
             <option value="Niski">Niski</option>
