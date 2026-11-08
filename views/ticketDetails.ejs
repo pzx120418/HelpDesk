@@ -70,7 +70,7 @@
                                     <p><strong>Przypisane do:</strong>
                                         <%= ticket.assigned_name || '-' %>
                                     </p>
-                                    <% if (currentUser && currentUser.role==='it' ) { %>
+                                    <% if (currentUser && (currentUser.role==='it' || currentUser.role==='admin')) { %>
 
                                         <form method="POST" action="/tickets/<%= ticket.id %>/delete-it"
                                             onsubmit="return confirm('Czy na pewno chcesz całkowicie usunąć to zgłoszenie?');">
@@ -87,10 +87,20 @@
                                                     <button type="submit">Usuń zgłoszenie</button>
                                                 </form>
                                                 <% } %>
-                                                    <% if (currentUser && currentUser.role==='it' &&
-                                                        !ticket.assigned_to) { %>
+                                                    <% if (currentUser && currentUser.role==='it' && !ticket.assigned_to) { %>
                                                         <form method="POST" action="/tickets/<%= ticket.id %>/assign">
                                                             <button type="submit">Przypisz do mnie</button>
+                                                        </form>
+                                                        <% } %>
+                                                        <% if (currentUser && currentUser.role==='admin' && !ticket.assigned_to) { %>
+                                                        <form method="POST" action="/tickets/<%= ticket.id %>/assign">
+                                                            <select name="assignedTo" required>
+                                                                <option value="">-- wybierz pracownika IT --</option>
+                                                                <% itUsers.forEach(u => { %>
+                                                                    <option value="<%= u.id %>"><%= u.name %></option>
+                                                                <% }) %>
+                                                            </select>
+                                                            <button type="submit">Przypisz</button>
                                                         </form>
                                                         <% } %>
                                                             <h2>Komentarze</h2>
