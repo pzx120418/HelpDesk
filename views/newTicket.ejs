@@ -1,51 +1,70 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-  <meta charset="UTF-8">
-  <title>Nowe zgłoszenie</title>
-</head>
-<body>
+<%- include('partials/header', { activePage: 'new' }) %>
 
-  <h1>Nowe zgłoszenie</h1>
+<main class="kontener">
 
-  <form method="POST" action="/tickets">
+  <div class="naglowek-strony">
+    <h1>Nowe zgłoszenie</h1>
+    <p>Opisz problem, a zespół IT się nim zajmie.</p>
+  </div>
 
-    <label for="title">Tytuł:</label>
-    <input type="text" id="title" name="title" required>
+  <div class="karta karta-waska">
+    <form action="/tickets" method="POST">
 
-    <br><br>
+      <div class="pole">
+        <label for="title">Tytuł <span class="wymagane">*</span></label>
+        <input type="text" id="title" name="title" maxlength="120"
+               placeholder="np. Nie działa drukarka na 2. piętrze" required>
+      </div>
 
-    <label for="description">Opis:</label>
-    <textarea id="description" name="description" required></textarea>
+      <div class="pola-rzad">
+        <div class="pole">
+          <label for="category">Kategoria <span class="wymagane">*</span></label>
+          <select id="category" name="category" required>
+            <option value="" disabled selected>Wybierz kategorię</option>
+            <option value="Sprzęt">Sprzęt</option>
+            <option value="Oprogramowanie">Oprogramowanie</option>
+            <option value="Konto i dostęp">Konto i dostęp</option>
+            <option value="Sieć">Sieć</option>
+            <option value="Inne">Inne</option>
+          </select>
+        </div>
 
-    <br><br>
+        <div class="pole">
+          <label for="type">Typ zgłoszenia <span class="wymagane">*</span></label>
+          <select id="type" name="type" required>
+            <option value="" disabled selected>Wybierz typ</option>
+            <option value="Incydent">Incydent</option>
+            <option value="Żądanie usługi">Żądanie usługi</option>
+            <option value="Problem">Problem</option>
+            <option value="Zmiana">Zmiana</option>
+          </select>
+        </div>
 
-    <label for="category">Kategoria:</label>
-    <select id="category" name="category" required>
-      <option value="Sprzęt">Sprzęt</option>
-      <option value="Oprogramowanie">Oprogramowanie</option>
-      <option value="Dostęp">Dostęp</option>
-      <option value="Inne">Inne</option>
-    </select>
+        <div class="pole">
+          <label for="priority">Priorytet</label>
+          <select id="priority" name="priority">
+            <option value="Niski">Niski</option>
+            <option value="Średni" selected>Średni</option>
+            <option value="Wysoki">Wysoki</option>
+          </select>
+        </div>
+      </div>
 
-    <br><br>
+      <div class="pole">
+        <label for="description">Opis <span class="wymagane">*</span></label>
+        <textarea id="description" name="description"
+                  placeholder="Co się dzieje? Od kiedy? Co już próbowałeś/aś?" required></textarea>
+        <div class="pole-podpowiedz">Im dokładniejszy opis, tym szybciej uda się pomóc.</div>
+      </div>
 
-    <label for="priority">Priorytet:</label>
-    <select id="priority" name="priority">
-      <option value="Niski">Niski</option>
-      <option value="Średni" selected>Średni</option>
-      <option value="Wysoki">Wysoki</option>
-    </select>
+      <div class="formularz-akcje">
+        <button type="submit" class="przycisk">Wyślij zgłoszenie</button>
+        <a href="/tickets" class="przycisk przycisk-drugi">Anuluj</a>
+      </div>
 
-    <br><br>
+    </form>
+  </div>
 
-    <button type="submit">Utwórz zgłoszenie</button>
+</main>
 
-  </form>
-
-  <br>
-
-  <a href="/tickets">Wróć do zgłoszeń</a>
-
-</body>
-</html>
+<%- include('partials/footer') %>

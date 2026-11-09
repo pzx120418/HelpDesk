@@ -1,46 +1,36 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-  <meta charset="UTF-8">
-  <title>Edytuj zgłoszenie</title>
-</head>
+<%- include('partials/header', { activePage: 'tickets' }) %>
 
-<body>
+<main class="kontener">
 
-  <h1>Edytuj zgłoszenie</h1>
+  <a href="/tickets/<%= ticket.id %>" class="powrot">← Wróć do zgłoszenia</a>
 
-  <form method="POST" action="/tickets/<%= ticket.id %>/edit">
+  <div class="naglowek-strony">
+    <h1>Edytuj zgłoszenie</h1>
+    <p>Możesz zmienić tytuł i opis, dopóki zgłoszenie ma status „Nowe”.</p>
+  </div>
 
-    <label for="title">Tytuł:</label>
-    <br>
-    <input
-      type="text"
-      id="title"
-      name="title"
-      value="<%= ticket.title %>"
-      required
-    >
+  <div class="karta karta-waska">
+    <form action="/tickets/<%= ticket.id %>/edit" method="POST">
 
-    <br><br>
+      <div class="pole">
+        <label for="title">Tytuł <span class="wymagane">*</span></label>
+        <input type="text" id="title" name="title" maxlength="120"
+               value="<%= ticket.title %>" required>
+      </div>
 
-    <label for="description">Opis:</label>
-    <br>
-    <textarea
-      id="description"
-      name="description"
-      rows="8"
-      required
-    ><%= ticket.description %></textarea>
+      <div class="pole">
+        <label for="description">Opis <span class="wymagane">*</span></label>
+        <textarea id="description" name="description" required><%= ticket.description %></textarea>
+      </div>
 
-    <br><br>
+      <div class="formularz-akcje">
+        <button type="submit" class="przycisk">Zapisz zmiany</button>
+        <a href="/tickets/<%= ticket.id %>" class="przycisk przycisk-drugi">Anuluj</a>
+      </div>
 
-    <button type="submit">Zapisz zmiany</button>
+    </form>
+  </div>
 
-  </form>
+</main>
 
-  <br>
-
-  <a href="/tickets/<%= ticket.id %>">Anuluj</a>
-
-</body>
-</html>
+<%- include('partials/footer') %>

@@ -1,41 +1,109 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-  <meta charset="UTF-8" />
-  <title>Panel – HelpDesk</title>
-</head>
+<%- include('partials/header', { activePage: 'dashboard' }) %>
 
-<body>
+<%
+  const klasaStatusu = {
+    'Nowe': 'nowe',
+    'Oczekujące': 'oczekujace',
+    'W trakcie': 'wtrakcie',
+    'Zamknięte': 'zamkniete'
+  };
+  const zgloszenia = typeof recentTickets !== 'undefined' ? recentTickets : [];
+%>
 
-  <h1>Witaj, <%= user.name %></h1>
+<main class="kontener">
 
-  <p>Email: <strong><%= user.email %></strong></p>
-  <p>Rola: <strong><%= user.role %></strong></p>
+  <div class="naglowek-strony">
+    <h1>Witaj, <%= currentUser.name %></h1>
+    <p>Oto szybki podgląd zgłoszeń.</p>
+  </div>
 
- <% if (typeof stats !== 'undefined' && stats) { %>
+  <% if (stats) { %>
 
-    <hr>
+    <div class="kafelki">
 
-    <h2>Statystyki zgłoszeń</h2>
+      <% if (currentUser.role === 'it') { %>
+        <div class="kafelek">
+          <div class="kafelek-liczba"><%= stats.my_active_count || 0 %></div>
+          <div class="kafelek-podpis">Moje aktywne zgłoszenia</div>
+        </div>
+        <div class="kafelek">
+          <div class="kafelek-liczba"><%= stats.unassigned_count || 0 %></div>
+          <div class="kafelek-podpis">Nieprzypisane</div>
+        </div>
+        <div class="kafelek kafelek-nowe">
+          <div class="kafelek-liczba"><%= stats.new_count || 0 %></div>
+          <div class="kafelek-podpis">Nowe</div>
+        </div>
+        <div class="kafelek kafelek-wtrakcie">
+          <div class="kafelek-liczba"><%= stats.in_progress_count || 0 %></div>
+          <div class="kafelek-podpis">W trakcie</div>
+        </div>
+      <% } %>
 
-    <p>Wszystkie zgłoszenia: <strong><%= stats.total %></strong></p>
+      <% if (currentUser.role === 'admin') { %>
+        <div class="kafelek">
+          <div class="kafelek-liczba"><%= stats.total || 0 %></div>
+          <div class="kafelek-podpis">Wszystkie zgłoszenia</div>
+        </div>
+        <div class="kafelek kafelek-nowe">
+          <div class="kafelek-liczba"><%= stats.new_count || 0 %></div>
+          <div class="kafelek-podpis">Nowe</div>
+        </div>
+        <div class="kafelek kafelek-oczekujace">
+          <div class="kafelek-liczba"><%= stats.pending_count || 0 %></div>
+          <div class="kafelek-podpis">Oczekujące</div>
+        </div>
+        <div class="kafelek kafelek-wtrakcie">
+          <div class="kafelek-liczba"><%= stats.in_progress_count || 0 %></div>
+          <div class="kafelek-podpis">W trakcie</div>
+        </div>
+        <div class="kafelek kafelek-zamkniete">
+          <div class="kafelek-liczba"><%= stats.closed_count || 0 %></div>
+          <div class="kafelek-podpis">Zamknięte</div>
+        </div>
+      <% } %>
 
-    <p>Nowe: <strong><%= stats.new_count %></strong></p>
-
-    <p>Oczekujące: <strong><%= stats.pending_count %></strong></p>
-
-    <p>W trakcie: <strong><%= stats.in_progress_count %></strong></p>
-
-    <p>Zamknięte: <strong><%= stats.closed_count %></strong></p>
-
-    <p>Nieprzypisane: <strong><%= stats.unassigned_count %></strong></p>
-
-    <% if (user.role === 'it') { %>
-  <p>Moje aktywne zgłoszenia: <strong><%= stats.my_active_count %></strong></p>
-<% } %>
+    </div>
 
   <% } %>
 
+  <div class="karta">
+    <div class="karta-naglowek">
+      <h2>Ostatnie zgłoszenia</h2>
+      <a href="/tickets">Zobacz wszystkie</a>
+    </div>
+
+    <% if (zgloszenia.length === 0) { %>
+      <p class="pusto">Brak zgłoszeń do wyświetlenia.</p>
+    <% } else { %>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Tytuł</th>
+            <th>Status</th>
+            <th>Priorytet</th>
+            <th>Data</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% zgloszenia.forEach(function (t) { %>
+            <tr>
+              <td><a href="/tickets/<%= t.id %>"><%= t.title %></a></td>
+              <td>
+                <span class="badge badge-<%= klasaStatusu[t.status] %>"><%= t.status %></span>
+              </td>
+              <td><%= t.priority %></td>
+              <td><%= new Date(t.created_at).toLocaleDateString('pl-PL') %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+
+</main>
+
+<%- include('partials/footer') %>
   <% if (recentTickets && recentTickets.length > 0) { %>
     <hr>
     <h2>Ostatnie zgłoszenia</h2>

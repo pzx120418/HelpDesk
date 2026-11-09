@@ -1,143 +1,121 @@
-<!DOCTYPE html>
-<html lang="pl">
+<%- include('partials/header', { activePage: 'tickets' }) %>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Zgłoszenia - HelpDesk</title>
-</head>
+<%
+  const klasaStatusu = {
+    'Nowe': 'nowe',
+    'Oczekujące': 'oczekujace',
+    'W trakcie': 'wtrakcie',
+    'Zamknięte': 'zamkniete'
+  };
 
-<body>
+  // UWAGA: te wartości muszą być dokładnie takie jak w bazie (do sprawdzenia)
+  const klasaPriorytetu = {
+    'Niski': 'niski',
+    'Średni': 'sredni',
+    'Wysoki': 'wysoki'
+  };
 
-    <h1>
-        <%= currentUser && currentUser.role==='user' ? 'Moje zgłoszenia' : 'Zgłoszenia' %>
-    </h1>
+  const rola = currentUser.role;
+  const personel = rola !== 'user';
+  const tytuly = {
+    user: 'Moje zgłoszenia',
+    it: 'Zgłoszenia do obsługi',
+    admin: 'Wszystkie zgłoszenia'
+  };
+  const maFiltry = filters.search || filters.status || filters.priority || filters.assignment;
+%>
 
-    <a href="/dashboard">Panel główny</a> |
-    <a href="/tickets/new">Nowe zgłoszenie</a>
+<main class="kontener">
 
-    <h2>Wyszukiwanie i filtrowanie</h2>
+  <div class="naglowek-strony naglowek-strony-z-przyciskiem">
+    <div>
+      <h1><%= tytuly[rola] %></h1>
+      <p>Przeglądaj, filtruj i wyszukuj zgłoszenia.</p>
+    </div>
 
-    <form method="GET" action="/tickets">
+    <% if (rola === 'user') { %>
+      <a href="/tickets/new" class="przycisk">Nowe zgłoszenie</a>
+    <% } %>
+  </div>
 
-        <label for="search">Szukaj:</label>
-        <input type="text" id="search" name="search" value="<%= filters?.search || '' %>" placeholder="Tytuł lub opis">
-        <% if (currentUser && currentUser.role==='it' ) { %>
+  <form class="filtry" action="/tickets" method="GET">
+    <input type="search" name="search" placeholder="Szukaj w tytule i opisie..." value="<%= filters.search %>">
 
-            <label for="assignment">Zakres:</label>
+    <select name="status">
+      <option value="">Wszystkie statusy</option>
+      <% Object.keys(klasaStatusu).forEach(function (s) { %>
+        <option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= s %></option>
+      <% }); %>
+    </select>
 
-            <select id="assignment" name="assignment">
-                <option value="" <%=!filters?.assignment ? 'selected' : '' %>>
-                    Wszystkie
-                </option>
+    <select name="priority">
+      <option value="">Każdy priorytet</option>
+      <% Object.keys(klasaPriorytetu).forEach(function (p) { %>
+        <option value="<%= p %>" <%= filters.priority === p ? 'selected' : '' %>><%= p %></option>
+      <% }); %>
+    </select>
 
-                <option value="mine" <%=filters?.assignment==='mine' ? 'selected' : '' %>>
-                    Moje zgłoszenia
-                </option>
+    <% if (rola === 'it') { %>
+      <select name="assignment">
+        <option value="">Wszystkie zgłoszenia</option>
+        <option value="mine" <%= filters.assignment === 'mine' ? 'selected' : '' %>>Przypisane do mnie</option>
+        <option value="available" <%= filters.assignment === 'available' ? 'selected' : '' %>>Nieprzypisane</option>
+      </select>
+    <% } %>
 
-                <option value="available" <%=filters?.assignment==='available' ? 'selected' : '' %>>
-                    Dostępne zgłoszenia
-                </option>
-            </select>
+    <button type="submit" class="przycisk">Filtruj</button>
 
-            <% } %>
-                <label for="status">Status:</label>
-                <select id="status" name="status">
-                    <option value="">Wszystkie</option>
-                    <option value="Nowe" <%=filters?.status==='Nowe' ? 'selected' : '' %>>
-                        Nowe
-                    </option>
-                    <option value="Oczekujące" <%=filters?.status==='Oczekujące' ? 'selected' : '' %>>
-                        Oczekujące
-                    </option>
-                    <option value="W trakcie" <%=filters?.status==='W trakcie' ? 'selected' : '' %>>
-                        W trakcie
-                    </option>
-                    <option value="Zamknięte" <%=filters?.status==='Zamknięte' ? 'selected' : '' %>>
-                        Zamknięte
-                    </option>
-                </select>
+    <% if (maFiltry) { %>
+      <a href="/tickets" class="przycisk przycisk-drugi">Wyczyść</a>
+    <% } %>
+  </form>
 
-                <label for="priority">Priorytet:</label>
-                <select id="priority" name="priority">
-                    <option value="">Wszystkie</option>
-                    <option value="Niski" <%=filters?.priority==='Niski' ? 'selected' : '' %>>
-                        Niski
-                    </option>
-                    <option value="Średni" <%=filters?.priority==='Średni' ? 'selected' : '' %>>
-                        Średni
-                    </option>
-                    <option value="Wysoki" <%=filters?.priority==='Wysoki' ? 'selected' : '' %>>
-                        Wysoki
-                    </option>
-                </select>
+  <div class="karta">
+    <% if (tickets.length === 0) { %>
+      <p class="pusto"><%= maFiltry ? 'Brak zgłoszeń pasujących do filtrów.' : 'Brak zgłoszeń.' %></p>
+    <% } else { %>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Tytuł</th>
+            <th>Status</th>
+            <th>Priorytet</th>
+            <% if (personel) { %><th>Zgłaszający</th><% } %>
+            <th>Przypisany</th>
+            <th>Data</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% tickets.forEach(function (t) { %>
+            <tr>
+              <td>
+                <a href="/tickets/<%= t.id %>"><%= t.title %></a>
+                <div class="tabela-podtytul"><%= t.category %></div>
+              </td>
+              <td>
+                <span class="badge badge-<%= klasaStatusu[t.status] %>"><%= t.status %></span>
+              </td>
+              <td>
+                <span class="badge badge-<%= klasaPriorytetu[t.priority] || '' %>"><%= t.priority %></span>
+              </td>
+              <% if (personel) { %>
+                <td><%= t.creator_name %></td>
+              <% } %>
+              <td>
+                <% if (t.assigned_name) { %>
+                  <%= t.assigned_name %>
+                <% } else { %>
+                  <span class="przygaszony">Nieprzypisane</span>
+                <% } %>
+              </td>
+              <td><%= new Date(t.created_at).toLocaleDateString('pl-PL') %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
 
-                <button type="submit">Filtruj</button>
+</main>
 
-    </form>
-
-    <br>
-
-    <% if (tickets.length===0) { %>
-        <p>Brak zgłoszeń.</p>
-        <% } else { %>
-
-            <table border="1">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Tytuł</th>
-                        <th>Kategoria</th>
-                        <th>Priorytet</th>
-                        <th>Status</th>
-                        <th>Utworzone przez</th>
-                        <th>Przypisane do</th>
-                        <th>Utworzone</th>
-                        <th>Ostatnia zmiana</th>
-                        <th>Szczegóły</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    <% tickets.forEach(ticket=> { %>
-                        <tr>
-                            <td>
-                                <%= ticket.id %>
-                            </td>
-                            <td>
-                                <%= ticket.title %>
-                            </td>
-                            <td>
-                                <%= ticket.category %>
-                            </td>
-                            <td>
-                                <%= ticket.priority %>
-                            </td>
-                            <td>
-                                <%= ticket.status %>
-                            </td>
-                            <td>
-                                <%= ticket.creator_name || '-' %>
-                            </td>
-                            <td>
-                                <%= ticket.assigned_name || '-' %>
-                            </td>
-                            <td>
-                                <%= ticket.created_at %>
-                            </td>
-                            <td>
-                                <%= ticket.updated_at %>
-                            </td>
-                            <td>
-                                <a href="/tickets/<%= ticket.id %>">Zobacz</a>
-                            </td>
-                        </tr>
-                        <% }) %>
-                </tbody>
-            </table>
-
-            <% } %>
-
-</body>
-
-</html>
+<%- include('partials/footer') %>
