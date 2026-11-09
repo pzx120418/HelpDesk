@@ -1,6 +1,6 @@
 const Ticket = require('../models/Ticket');
 const Comment = require('../models/Comment');
-const User   = require('../models/User');
+const User = require('../models/User');
 
 const ticketController = {
 
@@ -45,15 +45,23 @@ const ticketController = {
     // Tworzenie zgłoszenia
     async create(req, res) {
         try {
-            const { title, description, category, priority } = req.body;
+            const { title, description, category, type, priority } = req.body;
             const createdBy = req.session.user.id;
+
+            const allowedTypes = [
+                'Incident',
+                'Żądanie usługi',
+                'Problem',
+                'Zmiana'
+            ];
 
             if (
                 !title ||
                 !title.trim() ||
                 !description ||
                 !description.trim() ||
-                !category
+                !category ||
+                !allowedTypes.includes(type)
             ) {
                 return res.status(400).send('Tytuł, opis i kategoria są wymagane');
             }
@@ -62,6 +70,7 @@ const ticketController = {
                 title.trim(),
                 description.trim(),
                 category,
+                type,
                 priority,
                 createdBy
             );

@@ -1,11 +1,15 @@
+
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 
 const DB_PATH = path.join(__dirname, 'helpdesk.db');
 
 const db = new sqlite3.Database(DB_PATH, (err) => {
-  if (err) console.error('błąd połączenia z bazą:', err.message);
-  else console.log('połączono z bazą:', DB_PATH);
+  if (err) {
+    console.error('Błąd połączenia z bazą:', err.message);
+  } else {
+    console.log('Połączono z bazą:', DB_PATH);
+  }
 });
 
 db.run(`PRAGMA foreign_keys = ON`);
@@ -29,6 +33,7 @@ db.run(`
     title       TEXT    NOT NULL,
     description TEXT    NOT NULL,
     category    TEXT    NOT NULL,
+    type        TEXT    NOT NULL DEFAULT 'Incident',
     priority    TEXT    NOT NULL DEFAULT 'Średni',
     status      TEXT    NOT NULL DEFAULT 'Nowe',
     created_by  INTEGER NOT NULL,
@@ -40,6 +45,31 @@ db.run(`
     FOREIGN KEY (assigned_to) REFERENCES users(id) ON DELETE SET NULL
   )
 `);
+
+// Migracja – dodanie kolumny type do istniejącej tabeli
+db.all(`PRAGMA table_info(tickets)`, (err, columns) => {
+  if (err) {
+    console.error('Błąd sprawdzania struktury tabeli tickets:', err.message);
+    return;
+  }
+
+  const hasTypeColumn = columns.some(column => column.name === 'type');
+
+  if (!hasTypeColumn) {
+    db.run(
+      `ALTER TABLE tickets ADD COLUMN type TEXT NOT NULL DEFAULT 'Incident'`,
+      (err) => {
+        if (err) {
+          console.error('Błąd dodawania kolumny type:', err.message);
+        } else {
+          console.log('Dodano kolumnę type do tabeli tickets.');
+        }
+      }
+    );
+  } else {
+    console.log('Kolumna type już istnieje.');
+  }
+});
 
 // Tabela komentarzy
 db.run(`
