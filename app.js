@@ -5,6 +5,7 @@ const Ticket = require('./models/Ticket');
 
 const authRoutes = require('./routes/authRoutes');
 const ticketRoutes = require('./routes/ticketRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 const authMiddleware = require('./middleware/authMiddleware');
 
 const app = express();
@@ -30,6 +31,7 @@ app.use((req, res, next) => {
 
 app.use('/auth', authRoutes);
 app.use('/tickets', ticketRoutes);
+app.use('/admin', adminRoutes);
 app.get('/', (req, res) => {
   res.redirect(req.session.user ? '/dashboard' : '/auth/login');
 });
@@ -50,9 +52,14 @@ app.get('/dashboard', authMiddleware.isLoggedIn, async (req, res) => {
       }
     }
 
+    const recentTickets = req.session.user.role === 'user'
+      ? await Ticket.getRecent(req.session.user.id)
+      : await Ticket.getRecent();
+
     res.render('dashboard', {
       user: req.session.user,
-      stats
+      stats,
+      recentTickets
     });
 
   } catch (err) {

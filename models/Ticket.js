@@ -329,6 +329,23 @@ const Ticket = {
             });
         });
     },
+
+    getRecent(userId) {
+        return new Promise((resolve, reject) => {
+            const hasUser = userId !== undefined && userId !== null;
+            const sql = `
+        SELECT id, title, status, priority, created_at
+        FROM tickets
+        ${hasUser ? 'WHERE created_by = ?' : ''}
+        ORDER BY created_at DESC
+        LIMIT 5
+      `;
+            db.all(sql, hasUser ? [userId] : [], (err, rows) => {
+                if (err) return reject(err);
+                resolve(rows);
+            });
+        });
+    },
 };
 
 module.exports = Ticket;

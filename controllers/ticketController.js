@@ -1,5 +1,6 @@
 const Ticket = require('../models/Ticket');
 const Comment = require('../models/Comment');
+const User   = require('../models/User');
 
 const ticketController = {
 
@@ -193,7 +194,8 @@ const ticketController = {
         try {
             const ticketId = req.params.id;
 
-            if (req.session.user.role !== 'it') {
+            const role = req.session.user.role;
+            if (role !== 'it' && role !== 'admin') {
                 return res.status(403).send('Brak dostępu');
             }
 
@@ -234,9 +236,17 @@ const ticketController = {
 
             const comments = await Comment.getByTicket(ticket.id);
 
+            // dla admina pobieramy listę pracowników IT żeby mógł wybrać komu przypisać
+            let itUsers = [];
+            if (req.session.user.role === 'admin') {
+                const allUsers = await User.getAll();
+                itUsers = allUsers.filter(u => u.role === 'it');
+            }
+
             res.render('ticketDetails', {
                 ticket,
-                comments
+                comments,
+                itUsers
             });
 
         } catch (err) {
@@ -384,7 +394,12 @@ const ticketController = {
     async assign(req, res) {
         try {
             const ticketId = req.params.id;
-            const assignedTo = req.session.user.id;
+            const user = req.session.user;
+            // admin może przypisać do kogokolwiek (przekazuje assignedTo w body)
+            // IT zawsze przypisuje do siebie
+            const assignedTo = (user.role === 'admin' && req.body.assignedTo)
+                ? parseInt(req.body.assignedTo)
+                : user.id;
 
             const ticket = await Ticket.findById(ticketId);
 
