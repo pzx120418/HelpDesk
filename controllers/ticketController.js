@@ -45,7 +45,7 @@ const ticketController = {
     // Tworzenie zgłoszenia
     async create(req, res) {
         try {
-            const { title, description, category, priority } = req.body;
+            const { title, description, category, type, priority } = req.body;
             const createdBy = req.session.user.id;
 
             if (
@@ -58,10 +58,15 @@ const ticketController = {
                 return res.status(400).send('Tytuł, opis i kategoria są wymagane');
             }
 
+            if (!['Incydent', 'Żądanie usługi', 'Problem', 'Zmiana'].includes(type)) {
+                return res.status(400).send('Wybierz poprawny typ zgłoszenia');
+            }
+
             await Ticket.create(
                 title.trim(),
                 description.trim(),
                 category,
+                type,
                 priority,
                 createdBy
             );
@@ -395,11 +400,14 @@ const ticketController = {
         try {
             const ticketId = req.params.id;
             const user = req.session.user;
-            // admin może przypisać do kogokolwiek (przekazuje assignedTo w body)
-            // IT zawsze przypisuje do siebie
-            const assignedTo = (user.role === 'admin' && req.body.assignedTo)
-                ? parseInt(req.body.assignedTo)
-                : user.id;
+            let assignedTo = user.id;
+            if (user.role === 'admin') {
+                const employee = await User.findById(Number(req.body.assignedTo));
+                if (employee?.role !== 'it') {
+                    return res.status(400).send('Wybierz pracownika IT');
+                }
+                assignedTo = employee.id;
+            }
 
             const ticket = await Ticket.findById(ticketId);
 

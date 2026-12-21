@@ -2,17 +2,17 @@ const db = require('../database/db');
 
 const Ticket = {
 
-    create(title, description, category, priority, createdBy) {
+    create(title, description, category, type, priority, createdBy) {
         return new Promise((resolve, reject) => {
             const sql = `
         INSERT INTO tickets
-        (title, description, category, priority, created_by)
-        VALUES (?, ?, ?, ?, ?)
+        (title, description, category, type, priority, created_by)
+        VALUES (?, ?, ?, ?, ?, ?)
       `;
 
             db.run(
                 sql,
-                [title, description, category, priority, createdBy],
+                [title, description, category, type, priority, createdBy],
                 function (err) {
                     if (err) return reject(err);
 
@@ -21,6 +21,7 @@ const Ticket = {
                         title,
                         description,
                         category,
+                        type,
                         priority,
                         status: 'Nowe',
                         created_by: createdBy

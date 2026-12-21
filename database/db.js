@@ -8,6 +8,7 @@ const db = new sqlite3.Database(DB_PATH, (err) => {
   else console.log('połączono z bazą:', DB_PATH);
 });
 
+db.serialize();
 db.run(`PRAGMA foreign_keys = ON`);
 
 // Tabela użytkowników
@@ -29,6 +30,7 @@ db.run(`
     title       TEXT    NOT NULL,
     description TEXT    NOT NULL,
     category    TEXT    NOT NULL,
+    type        TEXT,
     priority    TEXT    NOT NULL DEFAULT 'Średni',
     status      TEXT    NOT NULL DEFAULT 'Nowe',
     created_by  INTEGER NOT NULL,
@@ -40,6 +42,14 @@ db.run(`
     FOREIGN KEY (assigned_to) REFERENCES users(id) ON DELETE SET NULL
   )
 `);
+
+// Uzupełnij schemat baz utworzonych przed dodaniem typu zgłoszenia.
+db.all('PRAGMA table_info(tickets)', (err, columns) => {
+  if (err) throw err;
+  if (!columns.some(column => column.name === 'type')) {
+    db.run('ALTER TABLE tickets ADD COLUMN type TEXT');
+  }
+});
 
 // Tabela komentarzy
 db.run(`

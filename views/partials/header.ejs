@@ -46,7 +46,7 @@
 
         <% if (currentUser.role === 'admin') { %>
           <a href="/tickets" class="<%= aktywna === 'tickets' ? 'aktywny' : '' %>">Wszystkie zgłoszenia</a>
-          <a href="/users" class="<%= aktywna === 'users' ? 'aktywny' : '' %>">Użytkownicy</a>
+          <a href="/admin/users" class="<%= aktywna === 'users' ? 'aktywny' : '' %>">Użytkownicy</a>
         <% } %>
       </div>
 
